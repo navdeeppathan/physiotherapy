@@ -26,6 +26,7 @@ use App\Http\Controllers\Admin\AdminBannerController;
 use App\Http\Controllers\Admin\AdminNotificationController;
 use App\Http\Controllers\Admin\AdminDoctorSlotController;
 use App\Http\Controllers\Admin\AdminReportController;
+use App\Http\Controllers\Admin\AdminInvoiceController;
 use App\Http\Controllers\PincodeController;
 
 Route::get('/sitemap.xml', function () {
@@ -295,6 +296,16 @@ Route::middleware(['auth:web', 'role:admin'])->prefix('admin')->name('admin.')->
     // ── Platform Reports & Analytics ───────────────────────────
     Route::get('/reports', [AdminReportController::class, 'index'])->name('reports.index');
     Route::get('/reports/export', [AdminReportController::class, 'export'])->name('reports.export');
+
+    // ── Invoices / Bill of Supply (Doctor, Hospital & Patient) ──
+    Route::get('/invoices', [AdminInvoiceController::class, 'index'])->name('invoices.index');
+    Route::get('/invoices/create', [AdminInvoiceController::class, 'create'])->name('invoices.create');
+    Route::post('/invoices', [AdminInvoiceController::class, 'store'])->name('invoices.store');
+    Route::get('/invoices/{id}', [AdminInvoiceController::class, 'show'])->name('invoices.show');
+    Route::get('/invoices/{id}/edit', [AdminInvoiceController::class, 'edit'])->name('invoices.edit');
+    Route::put('/invoices/{id}', [AdminInvoiceController::class, 'update'])->name('invoices.update');
+    Route::delete('/invoices/{id}', [AdminInvoiceController::class, 'destroy'])->name('invoices.destroy');
+    Route::get('/invoices/{id}/download', [AdminInvoiceController::class, 'downloadPdf'])->name('invoices.download');
 
     // ── Postal PIN Code Lookup (City & State Auto-detect) ──────
     Route::get('/pincode/{pincode}', [PincodeController::class, 'lookup'])->name('pincode.lookup');

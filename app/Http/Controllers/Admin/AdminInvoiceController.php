@@ -9,12 +9,16 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Validation\Rule;
 
 class AdminInvoiceController extends Controller
 {
     public function index(Request $request)
     {
+        $this->ensureTablesExist();
+
         $query = Invoice::with(['items', 'doctor'])->latest('id');
 
         if ($request->filled('search')) {
@@ -39,6 +43,8 @@ class AdminInvoiceController extends Controller
 
     public function create()
     {
+        $this->ensureTablesExist();
+
         $doctors = User::where('role', 'doctor')
             ->orderBy('name')
             ->get(['id', 'name', 'phone', 'email', 'address', 'city', 'state']);
@@ -269,5 +275,54 @@ class AdminInvoiceController extends Controller
             }
         }
         return null;
+    }
+
+    private function ensureTablesExist(): void
+    {
+        if (!Schema::hasTable('invoices')) {
+            Schema::create('invoices', function (Blueprint $table) {
+                $table->id();
+                $table->string('bill_no')->unique();
+                $table->date('bill_date');
+                $table->enum('billed_for_type', ['patient', 'doctor', 'hospital'])->default('patient');
+                $table->unsignedBigInteger('doctor_id')->nullable();
+                $table->string('hospital_or_clinic_name')->nullable();
+                $table->string('practice_name')->default('Book My Rehab');
+                $table->text('practice_address')->nullable();
+                $table->string('practice_contact')->nullable();
+                $table->string('practice_email')->nullable();
+                $table->string('practice_gstin')->default('Not applicable / Unregistered — exempt supplies only');
+                $table->string('header_gstrn')->default('27AAQCM4347PIZL');
+                $table->string('patient_name');
+                $table->string('age_gender')->nullable();
+                $table->string('contact')->nullable();
+                $table->string('place_of_supply')->default('Maharashtra');
+                $table->text('address')->nullable();
+                $table->decimal('subtotal', 12, 2)->default(0);
+                $table->decimal('discount', 12, 2)->default(0);
+                $table->decimal('net_amount', 12, 2)->default(0);
+                $table->string('signatory_label')->default('Book My Rehab / Stamp');
+                $table->text('notes')->nullable();
+                $table->unsignedBigInteger('created_by')->nullable();
+                $table->timestamps();
+
+                $table->index('doctor_id');
+                $table->index('bill_date');
+            });
+        }
+
+        if (!Schema::hasTable('invoice_items')) {
+            Schema::create('invoice_items', function (Blueprint $table) {
+                $table->id();
+                $table->foreignId('invoice_id')->constrained('invoices')->onDelete('cascade');
+                $table->integer('sort_order')->default(1);
+                $table->string('description');
+                $table->string('sac_hsn')->default('9993');
+                $table->integer('sessions')->default(1);
+                $table->decimal('rate', 12, 2)->default(0);
+                $table->decimal('amount', 12, 2)->default(0);
+                $table->timestamps();
+            });
+        }
     }
 }

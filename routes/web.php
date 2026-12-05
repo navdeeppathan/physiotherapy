@@ -310,6 +310,17 @@ Route::middleware(['auth:web', 'role:admin'])->prefix('admin')->name('admin.')->
     // ── Postal PIN Code Lookup (City & State Auto-detect) ──────
     Route::get('/pincode/{pincode}', [PincodeController::class, 'lookup'])->name('pincode.lookup');
 
+    // ── Run Database Migrations from Admin Browser (cPanel Helper) ──
+    Route::get('/run-migrations', function () {
+        try {
+            \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
+            $output = \Illuminate\Support\Facades\Artisan::output();
+            return redirect()->route('admin.invoices.index')->with('success', 'Migrations executed: ' . trim($output));
+        } catch (\Throwable $e) {
+            return redirect()->back()->with('error', 'Migration error: ' . $e->getMessage());
+        }
+    })->name('run.migrations');
+
     // ── System Cache Clear (Views, Config, Cache, OPcache) ──
     Route::get('/clear-cache', function () {
         try {

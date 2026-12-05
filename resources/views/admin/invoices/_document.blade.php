@@ -184,9 +184,31 @@
         </div>
     </div>
 
-    {{-- Authorized Signatory --}}
-    <div style="text-align: right; margin-top: 26px; margin-bottom: 10px;">
-        <div style="display: inline-block; text-align: center; min-width: 190px; border-bottom: 1px solid #374151; padding-bottom: 4px;">
+    {{-- Authorized Signatory & Stamp --}}
+    @php
+        $sigSrc = $signatureBase64 ?? (!empty($invoice->signature_image) ? asset($invoice->signature_image) : null);
+        $stpSrc = $stampBase64 ?? (!empty($invoice->stamp_image) ? asset($invoice->stamp_image) : null);
+    @endphp
+    <div style="text-align: right; margin-top: 14px; margin-bottom: 10px;">
+        <div style="display: inline-block; text-align: center; min-width: 200px; border-bottom: 1px solid #374151; padding-bottom: 4px;">
+            @if($sigSrc || $stpSrc)
+                <table style="margin: 0 auto 4px; border-collapse: collapse;">
+                    <tr>
+                        @if($stpSrc)
+                            <td style="padding: 0 6px; vertical-align: middle;">
+                                <img src="{{ $stpSrc }}" alt="Stamp" style="max-height: 58px; max-width: 90px; display: block;">
+                            </td>
+                        @endif
+                        @if($sigSrc)
+                            <td style="padding: 0 6px; vertical-align: middle;">
+                                <img src="{{ $sigSrc }}" alt="Signature" style="max-height: 48px; max-width: 130px; display: block;">
+                            </td>
+                        @endif
+                    </tr>
+                </table>
+            @else
+                <div style="height: 22px;"></div>
+            @endif
             <div style="font-size: 10.5px; font-weight: 700; color: #111827;">( Authorized Signatory )</div>
             <div style="font-size: 10.5px; font-weight: 700; color: #111827; margin-top: 2px;">{{ $signatoryLabel }}</div>
         </div>

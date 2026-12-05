@@ -321,6 +321,82 @@
     </div>
 </div>
 
+{{-- 5. Signature (Draw or Upload) & Stamp Upload --}}
+<div class="inv-form-card">
+    <h3 class="inv-section-title">5. Authorized Signature &amp; Clinic Stamp</h3>
+    <div class="row g-4">
+        {{-- Signature Column --}}
+        <div class="col-md-6">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                <label class="inv-label" style="margin-bottom: 0;">Signature (Draw or Upload Image)</label>
+                <div class="btn-group btn-group-sm" role="group">
+                    <button type="button" class="btn btn-outline-primary active" id="btnModeDrawSig">Draw Signature</button>
+                    <button type="button" class="btn btn-outline-primary" id="btnModeUploadSig">Upload Image</button>
+                </div>
+            </div>
+
+            {{-- Draw Pad --}}
+            <div id="drawSigWrap">
+                <div style="border: 1.5px dashed #94A3B8; border-radius: 10px; background: #F8FAFC; padding: 6px; position: relative;">
+                    <canvas id="signatureCanvas" width="440" height="140" style="width: 100%; height: 140px; background: #fff; border-radius: 7px; cursor: crosshair; touch-action: none; display: block;"></canvas>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px;">
+                    <span style="font-size: 11.5px; color: #64748B;">Sign above with mouse or finger/stylus</span>
+                    <button type="button" id="btnClearSignature" class="btn btn-sm btn-outline-secondary" style="border-radius: 7px; font-size: 12px;">
+                        Clear Signature
+                    </button>
+                </div>
+                <input type="hidden" name="signature_drawn" id="signature_drawn_input" value="">
+            </div>
+
+            {{-- Upload Input --}}
+            <div id="uploadSigWrap" style="display: none;">
+                <input type="file" name="signature_file" id="signature_file_input" accept="image/png,image/jpeg,image/webp" class="form-control inv-input">
+                <div style="font-size: 11.5px; color: #64748B; margin-top: 5px;">Recommended: Transparent PNG (max 2MB)</div>
+                <div id="signatureUploadPreviewWrap" style="display: none; margin-top: 8px;">
+                    <img id="signatureUploadPreview" src="" alt="Signature preview" style="max-height: 80px; border: 1px solid #E2E8F0; border-radius: 6px; padding: 4px; background: #fff;">
+                </div>
+            </div>
+
+            @if($isEdit && !empty($invoice->signature_image))
+                <div style="margin-top: 10px; padding: 8px 10px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <img src="{{ asset($invoice->signature_image) }}" alt="Current Signature" style="max-height: 46px; background: #fff; border: 1px solid #E2E8F0; border-radius: 4px; padding: 2px;">
+                        <span style="font-size: 12px; color: #475569;">Current Saved Signature</span>
+                    </div>
+                    <label style="font-size: 12px; color: #DC2626; cursor: pointer; display: flex; align-items: center; gap: 4px; margin: 0;">
+                        <input type="checkbox" name="remove_signature" value="1"> Remove
+                    </label>
+                </div>
+            @endif
+        </div>
+
+        {{-- Stamp Upload Column --}}
+        <div class="col-md-6">
+            <label class="inv-label">Clinic / Doctor Stamp (Upload Image)</label>
+            <input type="file" name="stamp_file" id="stamp_file_input" accept="image/png,image/jpeg,image/webp" class="form-control inv-input">
+            <div style="font-size: 11.5px; color: #64748B; margin-top: 5px;">Upload rubber stamp / seal image (PNG/JPG/WEBP, max 2MB).</div>
+
+            <div id="stampPreviewWrap" style="display: none; margin-top: 10px;">
+                <div style="font-size: 11.5px; font-weight: 600; color: #334155; margin-bottom: 4px;">New Stamp Preview:</div>
+                <img id="stampUploadPreview" src="" alt="Stamp preview" style="max-height: 95px; border: 1px solid #E2E8F0; border-radius: 8px; padding: 5px; background: #fff;">
+            </div>
+
+            @if($isEdit && !empty($invoice->stamp_image))
+                <div style="margin-top: 10px; padding: 8px 10px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <img src="{{ asset($invoice->stamp_image) }}" alt="Current Stamp" style="max-height: 58px; background: #fff; border: 1px solid #E2E8F0; border-radius: 4px; padding: 2px;">
+                        <span style="font-size: 12px; color: #475569;">Current Saved Stamp</span>
+                    </div>
+                    <label style="font-size: 12px; color: #DC2626; cursor: pointer; display: flex; align-items: center; gap: 4px; margin: 0;">
+                        <input type="checkbox" name="remove_stamp" value="1"> Remove
+                    </label>
+                </div>
+            @endif
+        </div>
+    </div>
+</div>
+
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     const typeSelect = document.getElementById('billed_for_type');
@@ -443,5 +519,119 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     recalculateAll();
+
+    // ── Signature Mode Toggle (Draw vs Upload) ──
+    const btnModeDrawSig = document.getElementById('btnModeDrawSig');
+    const btnModeUploadSig = document.getElementById('btnModeUploadSig');
+    const drawSigWrap = document.getElementById('drawSigWrap');
+    const uploadSigWrap = document.getElementById('uploadSigWrap');
+    const sigFileInput = document.getElementById('signature_file_input');
+    const sigDrawnInput = document.getElementById('signature_drawn_input');
+
+    if (btnModeDrawSig && btnModeUploadSig) {
+        btnModeDrawSig.addEventListener('click', function () {
+            btnModeDrawSig.classList.add('active');
+            btnModeUploadSig.classList.remove('active');
+            drawSigWrap.style.display = 'block';
+            uploadSigWrap.style.display = 'none';
+            if (sigFileInput) sigFileInput.value = '';
+        });
+
+        btnModeUploadSig.addEventListener('click', function () {
+            btnModeUploadSig.classList.add('active');
+            btnModeDrawSig.classList.remove('active');
+            uploadSigWrap.style.display = 'block';
+            drawSigWrap.style.display = 'none';
+            if (sigDrawnInput) sigDrawnInput.value = '';
+        });
+    }
+
+    // ── Signature Canvas Pad ──
+    const canvas = document.getElementById('signatureCanvas');
+    const btnClearSig = document.getElementById('btnClearSignature');
+    if (canvas) {
+        const ctx = canvas.getContext('2d');
+        ctx.strokeStyle = '#0F172A';
+        ctx.lineWidth = 2.2;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        let drawing = false;
+        let hasDrawn = false;
+
+        function getPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return {
+                x: (clientX - rect.left) * scaleX,
+                y: (clientY - rect.top) * scaleY
+            };
+        }
+
+        function startDraw(e) {
+            drawing = true;
+            hasDrawn = true;
+            const pos = getPos(e);
+            ctx.beginPath();
+            ctx.moveTo(pos.x, pos.y);
+            if (e.cancelable) e.preventDefault();
+        }
+
+        function moveDraw(e) {
+            if (!drawing) return;
+            const pos = getPos(e);
+            ctx.lineTo(pos.x, pos.y);
+            ctx.stroke();
+            if (e.cancelable) e.preventDefault();
+        }
+
+        function endDraw() {
+            if (!drawing) return;
+            drawing = false;
+            if (hasDrawn && sigDrawnInput) {
+                sigDrawnInput.value = canvas.toDataURL('image/png');
+            }
+        }
+
+        canvas.addEventListener('mousedown', startDraw);
+        canvas.addEventListener('mousemove', moveDraw);
+        window.addEventListener('mouseup', endDraw);
+        canvas.addEventListener('touchstart', startDraw, { passive: false });
+        canvas.addEventListener('touchmove', moveDraw, { passive: false });
+        window.addEventListener('touchend', endDraw);
+
+        if (btnClearSig) {
+            btnClearSig.addEventListener('click', function () {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                hasDrawn = false;
+                if (sigDrawnInput) sigDrawnInput.value = '';
+            });
+        }
+    }
+
+    // ── Image Previews for Signature & Stamp Upload ──
+    function bindPreview(inputId, previewId, wrapId) {
+        const inp = document.getElementById(inputId);
+        const img = document.getElementById(previewId);
+        const wrap = document.getElementById(wrapId);
+        if (!inp || !img || !wrap) return;
+        inp.addEventListener('change', function () {
+            if (this.files && this.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function (ev) {
+                    img.src = ev.target.result;
+                    wrap.style.display = 'block';
+                };
+                reader.readAsDataURL(this.files[0]);
+            } else {
+                wrap.style.display = 'none';
+            }
+        });
+    }
+    bindPreview('signature_file_input', 'signatureUploadPreview', 'signatureUploadPreviewWrap');
+    bindPreview('stamp_file_input', 'stampUploadPreview', 'stampPreviewWrap');
 });
 </script>

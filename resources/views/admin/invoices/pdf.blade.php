@@ -17,6 +17,12 @@
     </style>
 </head>
 <body>
-    @include('admin.invoices._document', ['invoice' => $invoice, 'logoBase64' => $logoBase64, 'isPdf' => true])
+    @include('admin.invoices._document', [
+        'invoice' => $invoice,
+        'logoBase64' => $logoBase64,
+        'signatureBase64' => $signatureBase64 ?? null,
+        'stampBase64' => $stampBase64 ?? null,
+        'isPdf' => true
+    ])
 </body>
 </html>

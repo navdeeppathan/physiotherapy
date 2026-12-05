@@ -30,6 +30,8 @@ class Invoice extends Model
         'discount',
         'net_amount',
         'signatory_label',
+        'signature_image',
+        'stamp_image',
         'notes',
         'created_by',
     ];

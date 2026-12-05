@@ -57,9 +57,13 @@ class AdminInvoiceController extends Controller
 
     public function store(Request $request)
     {
+        $this->ensureTablesExist();
         $validated = $this->validateInvoice($request);
 
-        $invoice = DB::transaction(function () use ($validated) {
+        $signaturePath = $this->handleSignatureInput($request, null);
+        $stampPath = $this->handleStampInput($request, null);
+
+        $invoice = DB::transaction(function () use ($validated, $signaturePath, $stampPath) {
             $totals = $this->calculateTotals($validated['items'], (float) ($validated['discount'] ?? 0));
 
             $invoice = Invoice::create([
@@ -83,6 +87,8 @@ class AdminInvoiceController extends Controller
                 'discount'                => $totals['discount'],
                 'net_amount'              => $totals['net_amount'],
                 'signatory_label'         => $validated['signatory_label'] ?? 'Book My Rehab / Stamp',
+                'signature_image'         => $signaturePath,
+                'stamp_image'             => $stampPath,
                 'notes'                   => $validated['notes'] ?? null,
                 'created_by'              => Auth::id(),
             ]);
@@ -125,10 +131,14 @@ class AdminInvoiceController extends Controller
 
     public function update(Request $request, $id)
     {
+        $this->ensureTablesExist();
         $invoice = Invoice::findOrFail($id);
         $validated = $this->validateInvoice($request, $invoice->id);
 
-        DB::transaction(function () use ($invoice, $validated) {
+        $signaturePath = $this->handleSignatureInput($request, $invoice->signature_image);
+        $stampPath = $this->handleStampInput($request, $invoice->stamp_image);
+
+        DB::transaction(function () use ($invoice, $validated, $signaturePath, $stampPath) {
             $totals = $this->calculateTotals($validated['items'], (float) ($validated['discount'] ?? 0));
 
             $invoice->update([
@@ -152,6 +162,8 @@ class AdminInvoiceController extends Controller
                 'discount'                => $totals['discount'],
                 'net_amount'              => $totals['net_amount'],
                 'signatory_label'         => $validated['signatory_label'] ?? 'Book My Rehab / Stamp',
+                'signature_image'         => $signaturePath,
+                'stamp_image'             => $stampPath,
                 'notes'                   => $validated['notes'] ?? null,
             ]);
 
@@ -188,10 +200,14 @@ class AdminInvoiceController extends Controller
     {
         $invoice = Invoice::with(['items', 'doctor'])->findOrFail($id);
         $logoBase64 = $this->getLogoBase64();
+        $signatureBase64 = $this->fileToBase64($invoice->signature_image);
+        $stampBase64 = $this->fileToBase64($invoice->stamp_image);
 
         $pdf = Pdf::loadView('admin.invoices.pdf', [
-            'invoice'    => $invoice,
-            'logoBase64' => $logoBase64,
+            'invoice'         => $invoice,
+            'logoBase64'      => $logoBase64,
+            'signatureBase64' => $signatureBase64,
+            'stampBase64'     => $stampBase64,
         ])->setPaper('a4', 'portrait')
           ->setOptions([
               'isHtml5ParserEnabled' => true,
@@ -225,6 +241,11 @@ class AdminInvoiceController extends Controller
             'address'                 => ['nullable', 'string', 'max:500'],
             'discount'                => ['nullable', 'numeric', 'min:0'],
             'signatory_label'         => ['nullable', 'string', 'max:191'],
+            'signature_file'          => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:2048'],
+            'signature_drawn'         => ['nullable', 'string'],
+            'stamp_file'              => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:2048'],
+            'remove_signature'        => ['nullable', 'boolean'],
+            'remove_stamp'            => ['nullable', 'boolean'],
             'notes'                   => ['nullable', 'string', 'max:1000'],
             'items'                   => ['required', 'array', 'min:1'],
             'items.*.description'     => ['required', 'string', 'max:255'],
@@ -265,6 +286,86 @@ class AdminInvoiceController extends Controller
         ];
     }
 
+    private function handleSignatureInput(Request $request, ?string $existingPath): ?string
+    {
+        if ($request->boolean('remove_signature')) {
+            $this->deletePublicFile($existingPath);
+            $existingPath = null;
+        }
+
+        if ($request->hasFile('signature_file')) {
+            $this->deletePublicFile($existingPath);
+            $dir = public_path('uploads/invoices/signatures');
+            if (!file_exists($dir)) {
+                mkdir($dir, 0755, true);
+            }
+            $file = $request->file('signature_file');
+            $filename = 'sig_' . time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+            $file->move($dir, $filename);
+            return 'uploads/invoices/signatures/' . $filename;
+        }
+
+        $drawn = $request->input('signature_drawn');
+        if (!empty($drawn) && str_starts_with($drawn, 'data:image/png;base64,')) {
+            $this->deletePublicFile($existingPath);
+            $dir = public_path('uploads/invoices/signatures');
+            if (!file_exists($dir)) {
+                mkdir($dir, 0755, true);
+            }
+            $rawData = base64_decode(str_replace('data:image/png;base64,', '', $drawn));
+            $filename = 'sig_' . time() . '_' . uniqid() . '.png';
+            file_put_contents($dir . '/' . $filename, $rawData);
+            return 'uploads/invoices/signatures/' . $filename;
+        }
+
+        return $existingPath;
+    }
+
+    private function handleStampInput(Request $request, ?string $existingPath): ?string
+    {
+        if ($request->boolean('remove_stamp')) {
+            $this->deletePublicFile($existingPath);
+            $existingPath = null;
+        }
+
+        if ($request->hasFile('stamp_file')) {
+            $this->deletePublicFile($existingPath);
+            $dir = public_path('uploads/invoices/stamps');
+            if (!file_exists($dir)) {
+                mkdir($dir, 0755, true);
+            }
+            $file = $request->file('stamp_file');
+            $filename = 'stamp_' . time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+            $file->move($dir, $filename);
+            return 'uploads/invoices/stamps/' . $filename;
+        }
+
+        return $existingPath;
+    }
+
+    private function deletePublicFile(?string $relativePath): void
+    {
+        if (!empty($relativePath)) {
+            $full = public_path($relativePath);
+            if (file_exists($full) && is_file($full)) {
+                @unlink($full);
+            }
+        }
+    }
+
+    private function fileToBase64(?string $relativePath): ?string
+    {
+        if (empty($relativePath)) {
+            return null;
+        }
+        $path = public_path($relativePath);
+        if (file_exists($path) && is_file($path)) {
+            $mime = mime_content_type($path) ?: 'image/png';
+            return 'data:' . $mime . ';base64,' . base64_encode(file_get_contents($path));
+        }
+        return null;
+    }
+
     private function getLogoBase64(): ?string
     {
         foreach (['logos.png', 'logo.png', 'assets/img/logo.png'] as $rel) {
@@ -302,12 +403,23 @@ class AdminInvoiceController extends Controller
                 $table->decimal('discount', 12, 2)->default(0);
                 $table->decimal('net_amount', 12, 2)->default(0);
                 $table->string('signatory_label')->default('Book My Rehab / Stamp');
+                $table->string('signature_image')->nullable();
+                $table->string('stamp_image')->nullable();
                 $table->text('notes')->nullable();
                 $table->unsignedBigInteger('created_by')->nullable();
                 $table->timestamps();
 
                 $table->index('doctor_id');
                 $table->index('bill_date');
+            });
+        } else {
+            Schema::table('invoices', function (Blueprint $table) {
+                if (!Schema::hasColumn('invoices', 'signature_image')) {
+                    $table->string('signature_image')->nullable()->after('signatory_label');
+                }
+                if (!Schema::hasColumn('invoices', 'stamp_image')) {
+                    $table->string('stamp_image')->nullable()->after('signature_image');
+                }
             });
         }
 

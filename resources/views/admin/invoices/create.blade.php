@@ -12,7 +12,7 @@
         </a>
     </div>
 
-    <form action="{{ route('admin.invoices.store') }}" method="POST">
+    <form action="{{ route('admin.invoices.store') }}" method="POST" enctype="multipart/form-data">
         @csrf
         @include('admin.invoices._form')
 

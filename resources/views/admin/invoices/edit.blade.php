@@ -17,7 +17,7 @@
         </div>
     </div>
 
-    <form action="{{ route('admin.invoices.update', $invoice->id) }}" method="POST">
+    <form action="{{ route('admin.invoices.update', $invoice->id) }}" method="POST" enctype="multipart/form-data">
         @csrf
         @method('PUT')
         @include('admin.invoices._form')

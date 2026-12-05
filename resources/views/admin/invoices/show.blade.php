@@ -49,9 +49,42 @@
     }
 
     @media print {
-        .sidebar, .top-navbar, .invoice-toolbar, .alert { display: none !important; }
-        .main-content { margin-left: 0 !important; padding: 0 !important; }
-        .paper-frame { box-shadow: none !important; border: none !important; padding: 0 !important; max-width: 100% !important; }
+        @page {
+            size: A4 portrait;
+            margin: 8mm 10mm;
+        }
+        * {
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+            color-adjust: exact !important;
+        }
+        body {
+            background: #ffffff !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+        .sidebar, .topbar, header.topbar, .top-navbar, .mobile-overlay, .invoice-toolbar, .alert {
+            display: none !important;
+        }
+        .main-content, .content-area {
+            margin: 0 !important;
+            margin-left: 0 !important;
+            padding: 0 !important;
+            width: 100% !important;
+            max-width: 100% !important;
+        }
+        .paper-frame {
+            box-shadow: none !important;
+            border: none !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            max-width: 100% !important;
+            width: 100% !important;
+        }
+        .bos-sheet {
+            font-size: 10px !important;
+            line-height: 1.32 !important;
+        }
     }
 </style>
 

@@ -2,7 +2,7 @@
   "name": "PhysioPii CRM & Physiotherapy",
   "short_name": "PhysioPii",
   "description": "PhysioPii - Move Better. Live Better.",
-  "start_url": "/admin-login",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",

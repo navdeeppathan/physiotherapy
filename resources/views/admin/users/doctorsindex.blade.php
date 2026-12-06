@@ -847,42 +847,46 @@
                             </td>
 
                             <td>
-                                <div class="d-flex gap-2 align-items-center flex-wrap" id="actions-{{ $user->id }}">
-                                    <a href="{{ route('admin.doctors.edit',$user->id) }}"class="act-btn"
-                                    style="background:#FEF3C7;color:#92400E;border:1px solid #FCD34D;text-decoration:none;">
-                                        ✏️ Edit
+                                <div class="d-flex gap-1 align-items-center flex-wrap" id="actions-{{ $user->id }}" style="max-width: 150px;">
+                                    <a href="{{ route('admin.doctors.edit',$user->id) }}" class="act-btn"
+                                       style="background:#FEF3C7;color:#92400E;border:1px solid #FCD34D;text-decoration:none;width:32px;height:32px;padding:0;justify-content:center;"
+                                       title="Edit Doctor">
+                                        ✏️
                                     </a>
 
                                     <a href="{{ route('admin.doctors.show', $user->id) }}"
-                                    class="act-btn"
-                                    style="background:#ECFDF5;color:#059669;border:1px solid #A7F3D0;text-decoration:none;">
-                                        👁 Details
+                                       class="act-btn"
+                                       style="background:#ECFDF5;color:#059669;border:1px solid #A7F3D0;text-decoration:none;width:32px;height:32px;padding:0;justify-content:center;"
+                                       title="View Details">
+                                        👁
                                     </a>
 
                                     <!-- Payments -->
                                     <a href="{{ route('admin.doctors.payments', $user->id) }}"
-                                        class="act-btn"
-                                        style="background:#EFF6FF;color:#2563EB;border:1px solid #BFDBFE;text-decoration:none;">
-                                        💰 Payments
+                                       class="act-btn"
+                                       style="background:#EFF6FF;color:#2563EB;border:1px solid #BFDBFE;text-decoration:none;width:32px;height:32px;padding:0;justify-content:center;"
+                                       title="Payments">
+                                        💰
                                     </a>
 
                                     <!-- Doctor Slots -->
                                     <a href="{{ route('admin.doctors.slots', $user->id) }}"
-                                        class="act-btn"
-                                        style="background:#F5F3FF;color:#7C3AED;border:1px solid #DDD6FE;text-decoration:none;"
-                                        title="Create and manage slots for Dr. {{ $user->name }}">
-                                        📅 Slots
+                                       class="act-btn"
+                                       style="background:#F5F3FF;color:#7C3AED;border:1px solid #DDD6FE;text-decoration:none;width:32px;height:32px;padding:0;justify-content:center;"
+                                       title="Manage Slots">
+                                        📅
                                     </a>
-                               
+
                                     <button
                                         class="act-btn fee open-fee-modal"
                                         data-id="{{ $user->id }}"
                                         data-name="{{ $user->name }}"
+                                        style="width:32px;height:32px;padding:0;justify-content:center;"
+                                        title="Set Fee"
                                     >
-                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                                             <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
                                         </svg>
-                                        Set Fee
                                     </button>
 
                                     <!-- Inactive / Active Option Button -->
@@ -891,10 +895,10 @@
                                         class="act-btn btn-status-toggle"
                                         id="btn-status-toggle-{{ $user->id }}"
                                         data-id="{{ $user->id }}"
-                                        style="{{ $user->status == 'active' ? 'background:#FFF1F2;color:#BE123C;border:1px solid #FECDD3;' : 'background:#F0FDF4;color:#15803D;border:1px solid #BBF7D0;' }}"
+                                        style="width:32px;height:32px;padding:0;justify-content:center;{{ $user->status == 'active' ? 'background:#FFF1F2;color:#BE123C;border:1px solid #FECDD3;' : 'background:#F0FDF4;color:#15803D;border:1px solid #BBF7D0;' }}"
                                         title="{{ $user->status == 'active' ? 'Mark as Inactive' : 'Mark as Active' }}"
                                     >
-                                        {{ $user->status == 'active' ? '⏸️ Inactive' : '▶️ Activate' }}
+                                        {{ $user->status == 'active' ? '⏸️' : '▶️' }}
                                     </button>
 
                                     <!-- Send Push Notification to Doctor -->
@@ -904,10 +908,10 @@
                                         data-id="{{ $user->id }}"
                                         data-name="{{ $user->name }}"
                                         data-role="Doctor"
-                                        style="background:#EEF2FF;color:#4F46E5;border:1px solid #C7D2FE;"
-                                        title="Send push notification to Dr. {{ $user->name }}"
+                                        style="background:#EEF2FF;color:#4F46E5;border:1px solid #C7D2FE;width:32px;height:32px;padding:0;justify-content:center;"
+                                        title="Send Notification"
                                     >
-                                        🔔 Notify
+                                        🔔
                                     </button>
 
                                     <!-- Delete Doctor Option -->
@@ -916,10 +920,10 @@
                                         class="act-btn btn-delete-doctor"
                                         data-id="{{ $user->id }}"
                                         data-name="{{ $user->name }}"
-                                        style="background:#FEF2F2;color:#DC2626;border:1px solid #FCA5A5;"
+                                        style="background:#FEF2F2;color:#DC2626;border:1px solid #FCA5A5;width:32px;height:32px;padding:0;justify-content:center;"
                                         title="Delete Doctor"
                                     >
-                                        🗑️ Delete
+                                        🗑️
                                     </button>
                                 </div>
                             </td>
@@ -1168,13 +1172,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (statusBtn) {
             if (newStatus === 'active') {
-                statusBtn.textContent = '⏸️ Inactive';
+                statusBtn.textContent = '⏸️';
                 statusBtn.style.background = '#FFF1F2';
                 statusBtn.style.color = '#BE123C';
                 statusBtn.style.borderColor = '#FECDD3';
                 statusBtn.title = 'Mark as Inactive';
             } else {
-                statusBtn.textContent = '▶️ Activate';
+                statusBtn.textContent = '▶️';
                 statusBtn.style.background = '#F0FDF4';
                 statusBtn.style.color = '#15803D';
                 statusBtn.style.borderColor = '#BBF7D0';

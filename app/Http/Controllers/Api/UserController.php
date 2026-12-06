@@ -835,16 +835,20 @@ class UserController extends BaseApiController
 
 
             // upload helper
-            $uploadFile = function($file,$prefix){
-
-                $filename = time().'_'.$prefix.'_'
-                    .$file->getClientOriginalName();
-
-                $file->move(public_path('documents'),$filename);
-
-                return 'documents/'.$filename;
+            $uploadedFiles = [];
+            $uploadFile = function($file, $prefix) use (&$uploadedFiles) {
+                $dir = public_path('documents');
+                if (!file_exists($dir)) {
+                    mkdir($dir, 0755, true);
+                }
+                $filename = time().'_'.$prefix.'_'.$file->getClientOriginalName();
+                $file->move($dir, $filename);
+                $relPath = 'documents/'.$filename;
+                $uploadedFiles[] = public_path($relPath);
+                return $relPath;
             };
 
+            DB::beginTransaction();
 
             $profileImagePath = null;
 
@@ -885,25 +889,22 @@ class UserController extends BaseApiController
                 'api_token' => hash('sha256', $token),
             ]);
 
+            if ($request->role === 'doctor') {
+                DoctorProfile::create([
+                    'user_id'                => $user->id,
+                    'specialization_id'      => $request->specialization ?? '1',
+                    'qualification'          => $request->qualification ?? 'BPT',
+                    'experience_years'       => $request->experience,
+                    'clinic_address'         => $request->clinic_address ?? $request->address,
+                    'city'                   => $request->city,
+                    'state'                  => $request->state,
+                    'pincode'                => $request->pincode,
 
-            DoctorProfile::create([
-                'user_id'                => $user->id,
-                'specialization_id'       => $request->specialization ?? '1',
-                'qualification'          => $request->qualification ?? 'BPT',
-                'experience_years'       => $request->experience,
-                'clinic_address'         => $request->clinic_address ?? $request->address,
-                'city'                   => $request->city,
-                'state'                  => $request->state,
-                'pincode'                => $request->pincode,
+                    'home_visit_available'   => $request->boolean('home_visit_available'),
+                    'clinic_visit_available' => $request->boolean('clinic_visit_available'),
+                ]);
 
-                'home_visit_available'   => $request->boolean('home_visit_available'),
-                'clinic_visit_available' => $request->boolean('clinic_visit_available'),
-            ]);
-
-
-            // doctor documents
-            if($request->role == "doctor"){
-
+                // doctor documents
                 $docs = [
                     'degree_certificate'=>'certificate',
                     'id_proof_file'=>'id_proof',
@@ -911,9 +912,7 @@ class UserController extends BaseApiController
                 ];
 
                 foreach($docs as $field=>$type){
-
                     if($request->hasFile($field)){
-
                         DoctorDocument::create([
                             'user_id'=>$user->id,
                             'document_type'=>$type,
@@ -923,11 +922,11 @@ class UserController extends BaseApiController
                             ),
                             'verification_status'=>'pending'
                         ]);
-
                     }
                 }
             }
 
+            DB::commit();
 
             return response()->json([
                 'status'=>true,
@@ -939,11 +938,17 @@ class UserController extends BaseApiController
             ],201);
 
 
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
+            DB::rollBack();
+            if (!empty($uploadedFiles)) {
+                foreach ($uploadedFiles as $f) {
+                    if (file_exists($f)) @unlink($f);
+                }
+            }
 
             return response()->json([
                 'status'=>false,
-                'message'=>'Something went wrong',
+                'message'=>'Registration failed and was reverted. Please try again.',
                 'error'=>$e->getMessage()
             ],500);
         }

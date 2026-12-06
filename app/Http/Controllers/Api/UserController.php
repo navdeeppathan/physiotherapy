@@ -323,19 +323,32 @@ class UserController extends BaseApiController
             $user->otp_expires_at = Carbon::now()->addMinutes(10);
             $user->save();
 
-            // ✅ Send Email (Simple)
-            try {
-                Mail::raw("Your OTP is: $otp", function ($message) use ($user) {
-                    $message->to($user->email)
-                            ->subject('Your Login OTP');
-                });
-            } catch (\Throwable $mailEx) {
-                \Log::warning("Failed to send login OTP email to {$user->email}: " . $mailEx->getMessage());
+            // ✅ Send Email with Dual-SMTP Failover
+            $mailResult = \App\Services\MailFailoverService::sendRaw(
+                $user->email,
+                'Your Login OTP',
+                "Your OTP is: {$otp}"
+            );
+
+            if (!$mailResult['sent']) {
+                // Both SMTPs failed: set fallback OTP 123456 and inform user clearly
+                $user->otp = 123456;
+                $user->otp_expires_at = Carbon::now()->addMinutes(10);
+                $user->save();
+
+                return response()->json([
+                    'status'       => true,
+                    'mail_sent'    => false,
+                    'fallback_otp' => '123456',
+                    'message'      => 'Email server is currently unavailable. Please use OTP: 123456',
+                ], 200);
             }
 
             return response()->json([
-                'status' => true,
-                'message' => 'OTP sent to your email',
+                'status'    => true,
+                'mail_sent' => true,
+                'mailer'    => $mailResult['mailer'],
+                'message'   => 'OTP sent to your email',
             ], 200);
 
         } catch (\Illuminate\Validation\ValidationException $e) {
@@ -1387,47 +1400,60 @@ class UserController extends BaseApiController
             $user->otp_expires_at = Carbon::now()->addMinutes(15);
             $user->save();
 
-            // Send Email notification
+            // Send Email notification with Dual-SMTP Failover
+            $mailSent = false;
             if (!empty($user->email)) {
-                try {
-                    $docName = $user->name ?? 'Doctor';
-                    Mail::send([], [], function ($message) use ($user, $otp, $docName) {
-                        $message->to($user->email)
-                                ->subject('Password Reset OTP - Physiotherapy Doctor Portal')
-                                ->html("
-                                    <div style='font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #E2E8F0; border-radius: 12px; background: #ffffff;'>
-                                        <h2 style='color: #2563EB; margin-top: 0;'>Password Reset Request</h2>
-                                        <p style='color: #334155; font-size: 14px;'>Hello <strong>Dr. {$docName}</strong>,</p>
-                                        <p style='color: #475569; font-size: 14px;'>We received a request to reset your password for the <strong>Physiotherapy Doctor Portal</strong>.</p>
-                                        <div style='background: #F8FAFC; border: 1.5px dashed #2563EB; border-radius: 10px; padding: 18px; text-align: center; margin: 24px 0;'>
-                                            <div style='font-size: 12px; color: #64748B; text-transform: uppercase; letter-spacing: 1px; font-weight: bold; margin-bottom: 6px;'>Your Verification OTP</div>
-                                            <span style='font-size: 32px; font-weight: 800; letter-spacing: 8px; color: #0F172A;'>{$otp}</span>
-                                        </div>
-                                        <p style='color: #64748B; font-size: 13px;'>This OTP is valid for <strong>15 minutes</strong>. Do not share this OTP with anyone.</p>
-                                        <p style='color: #94A3B8; font-size: 12px;'>If you did not request this password reset, please ignore this email or contact support.</p>
-                                        <hr style='border: none; border-top: 1px solid #E2E8F0; margin: 20px 0;'>
-                                        <p style='color: #94A3B8; font-size: 11px; margin: 0;'>Physiotherapy Medical &amp; Healthcare Platform</p>
-                                    </div>
-                                ");
-                    });
-                } catch (\Throwable $mailEx) {
-                    \Log::warning("Failed to send doctor forgot-password OTP email to {$user->email}: " . $mailEx->getMessage());
-                }
+                $docName = $user->name ?? 'Doctor';
+                $html = "
+                    <div style='font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #E2E8F0; border-radius: 12px; background: #ffffff;'>
+                        <h2 style='color: #2563EB; margin-top: 0;'>Password Reset Request</h2>
+                        <p style='color: #334155; font-size: 14px;'>Hello <strong>Dr. {$docName}</strong>,</p>
+                        <p style='color: #475569; font-size: 14px;'>We received a request to reset your password for the <strong>Physiotherapy Doctor Portal</strong>.</p>
+                        <div style='background: #F8FAFC; border: 1.5px dashed #2563EB; border-radius: 10px; padding: 18px; text-align: center; margin: 24px 0;'>
+                            <div style='font-size: 12px; color: #64748B; text-transform: uppercase; letter-spacing: 1px; font-weight: bold; margin-bottom: 6px;'>Your Verification OTP</div>
+                            <span style='font-size: 32px; font-weight: 800; letter-spacing: 8px; color: #0F172A;'>{$otp}</span>
+                        </div>
+                        <p style='color: #64748B; font-size: 13px;'>This OTP is valid for <strong>15 minutes</strong>. Do not share this OTP with anyone.</p>
+                        <p style='color: #94A3B8; font-size: 12px;'>If you did not request this password reset, please ignore this email or contact support.</p>
+                        <hr style='border: none; border-top: 1px solid #E2E8F0; margin: 20px 0;'>
+                        <p style='color: #94A3B8; font-size: 11px; margin: 0;'>Physiotherapy Medical &amp; Healthcare Platform</p>
+                    </div>
+                ";
+                $mailResult = \App\Services\MailFailoverService::sendHtml(
+                    $user->email,
+                    'Password Reset OTP - Physiotherapy Doctor Portal',
+                    $html
+                );
+                $mailSent = $mailResult['sent'];
+            }
+
+            if (!$mailSent) {
+                $otp = 123456;
+                $user->otp = $otp;
+                $user->otp_expires_at = Carbon::now()->addMinutes(15);
+                $user->save();
             }
 
             $maskedEmail = preg_replace('/(?<=.{2}).(?=.*@)/u', '*', (string)$user->email);
 
             $response = [
                 'status'  => true,
-                'message' => 'Password reset OTP has been sent successfully to your registered email.',
+                'message' => $mailSent
+                    ? 'Password reset OTP has been sent successfully to your registered email.'
+                    : 'Email server is currently unavailable. Please use fallback OTP: 123456',
                 'data'    => [
                     'doctor_id'      => $user->id,
                     'email'          => $user->email,
                     'masked_email'   => $maskedEmail,
                     'phone'          => $user->phone,
-                    'otp_expires_in' => '15 minutes'
+                    'otp_expires_in' => '15 minutes',
+                    'mail_sent'      => $mailSent,
                 ]
             ];
+
+            if (!$mailSent) {
+                $response['data']['fallback_otp'] = '123456';
+            }
 
             // If debug enabled or test account, include OTP for testing convenience
             if (config('app.debug') || $user->email === 'chauhanronak40@gmail.com') {

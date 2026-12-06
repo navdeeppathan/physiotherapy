@@ -42,7 +42,19 @@ return [
             'encryption' => env('MAIL_ENCRYPTION', 'tls'),
             'username' => env('MAIL_USERNAME'),
             'password' => env('MAIL_PASSWORD'),
-            'timeout' => null,
+            'timeout' => 8,
+            'local_domain' => env('MAIL_EHLO_DOMAIN'),
+        ],
+
+        'smtp_backup' => [
+            'transport' => 'smtp',
+            'host' => env('MAIL_BACKUP_HOST'),
+            'port' => env('MAIL_BACKUP_PORT', 587),
+            'encryption' => env('MAIL_BACKUP_ENCRYPTION', 'tls'),
+            'username' => env('MAIL_BACKUP_USERNAME'),
+            'password' => env('MAIL_BACKUP_PASSWORD'),
+            'from_address' => env('MAIL_BACKUP_FROM_ADDRESS'),
+            'timeout' => 8,
             'local_domain' => env('MAIL_EHLO_DOMAIN'),
         ],
 

@@ -160,7 +160,23 @@
                                         {{ ucfirst($ex->status) }}
                                     </span>
                                 </td>
-                                <td class="text-end pe-4">
+                                <td class="text-end pe-4" style="white-space: nowrap;">
+                                    <button type="button"
+                                            class="btn btn-outline-primary btn-sm rounded-3 me-1 btn-edit-exercise"
+                                            title="Edit Exercise"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#editExerciseModal"
+                                            data-action="{{ route('admin.exercises.update', $ex->id) }}"
+                                            data-name="{{ $ex->name }}"
+                                            data-category="{{ $ex->category }}"
+                                            data-specialization="{{ $ex->specialization_id }}"
+                                            data-sets="{{ $ex->sets_default }}"
+                                            data-reps="{{ $ex->reps_default }}"
+                                            data-description="{{ $ex->description }}"
+                                            data-status="{{ $ex->status }}"
+                                            data-image="{{ $ex->image ? asset($ex->image) : '' }}">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
                                     <form action="{{ route('admin.exercises.toggle', $ex->id) }}" method="POST" class="d-inline">
                                         @csrf
                                         <button type="submit"
@@ -292,8 +308,97 @@
     </div>
 </div>
 
+{{-- Edit Exercise Modal --}}
+<div class="modal fade" id="editExerciseModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-semibold">
+                    <i class="fas fa-edit text-primary me-2"></i>Edit Exercise
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="editExerciseForm" action="" method="POST" enctype="multipart/form-data">
+                @csrf
+                @method('PUT')
+                <div class="modal-body">
+                    <div class="row g-3">
+
+                        {{-- Image Upload --}}
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Exercise Image</label>
+                            <div class="d-flex align-items-center gap-3">
+                                <div id="editImagePreviewBox"
+                                     class="rounded-3 border d-flex align-items-center justify-content-center overflow-hidden"
+                                     style="width:80px;height:80px;background:#f8f9fa;">
+                                    <i class="fas fa-image text-muted fa-2x" id="editImagePlaceholderIcon"></i>
+                                    <img id="editImagePreview" src="#" alt="Preview"
+                                         class="d-none rounded-3"
+                                         style="width:80px;height:80px;object-fit:cover;">
+                                </div>
+                                <div class="flex-grow-1">
+                                    <input type="file" name="image" id="editExerciseImageInput"
+                                           class="form-control form-control-sm rounded-3"
+                                           accept="image/jpeg,image/png,image/jpg,image/webp">
+                                    <div class="text-muted" style="font-size:0.72rem;">Leave blank to keep existing image. JPG, PNG, WebP. Max 2MB.</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-8">
+                            <label class="form-label small fw-semibold">Exercise Name <span class="text-danger">*</span></label>
+                            <input type="text" name="name" id="edit_ex_name" class="form-control rounded-3" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Category</label>
+                            <input type="text" name="category" id="edit_ex_category" class="form-control rounded-3"
+                                   placeholder="e.g. back, knee, shoulder">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Condition (Specialization)</label>
+                            <select name="specialization_id" id="edit_ex_specialization" class="form-select rounded-3">
+                                <option value="">General (All Conditions)</option>
+                                @foreach($conditions as $c)
+                                    <option value="{{ $c->id }}">{{ $c->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">Default Sets <span class="text-danger">*</span></label>
+                            <input type="number" name="sets_default" id="edit_ex_sets" class="form-control rounded-3" min="1" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">Default Reps <span class="text-danger">*</span></label>
+                            <input type="number" name="reps_default" id="edit_ex_reps" class="form-control rounded-3" min="1" required>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small fw-semibold">Status</label>
+                            <select name="status" id="edit_ex_status" class="form-select rounded-3">
+                                <option value="active">Active</option>
+                                <option value="inactive">Inactive</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Description</label>
+                            <textarea name="description" id="edit_ex_description" class="form-control rounded-3" rows="2"
+                                      placeholder="Brief description of the exercise..."></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-outline-secondary btn-sm rounded-3 px-3"
+                            data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary btn-sm rounded-3 px-4">
+                        <i class="fas fa-save me-1"></i> Update Exercise
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 <script>
-    // Image preview before upload
+    // Image preview before upload (Add modal)
     document.getElementById('exerciseImageInput').addEventListener('change', function () {
         const file = this.files[0];
         if (file) {
@@ -301,6 +406,47 @@
             reader.onload = function (e) {
                 document.getElementById('imagePlaceholderIcon').classList.add('d-none');
                 const preview = document.getElementById('imagePreview');
+                preview.src = e.target.result;
+                preview.classList.remove('d-none');
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+
+    // Populate Edit Exercise Modal
+    document.querySelectorAll('.btn-edit-exercise').forEach(btn => {
+        btn.addEventListener('click', function () {
+            document.getElementById('editExerciseForm').action = this.dataset.action;
+            document.getElementById('edit_ex_name').value = this.dataset.name || '';
+            document.getElementById('edit_ex_category').value = this.dataset.category || '';
+            document.getElementById('edit_ex_specialization').value = this.dataset.specialization || '';
+            document.getElementById('edit_ex_sets').value = this.dataset.sets || 3;
+            document.getElementById('edit_ex_reps').value = this.dataset.reps || 10;
+            document.getElementById('edit_ex_description').value = this.dataset.description || '';
+            document.getElementById('edit_ex_status').value = this.dataset.status || 'active';
+            document.getElementById('editExerciseImageInput').value = '';
+
+            const imgPreview = document.getElementById('editImagePreview');
+            const imgIcon = document.getElementById('editImagePlaceholderIcon');
+            if (this.dataset.image) {
+                imgPreview.src = this.dataset.image;
+                imgPreview.classList.remove('d-none');
+                imgIcon.classList.add('d-none');
+            } else {
+                imgPreview.classList.add('d-none');
+                imgIcon.classList.remove('d-none');
+            }
+        });
+    });
+
+    // Image preview before upload (Edit modal)
+    document.getElementById('editExerciseImageInput').addEventListener('change', function () {
+        const file = this.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                document.getElementById('editImagePlaceholderIcon').classList.add('d-none');
+                const preview = document.getElementById('editImagePreview');
                 preview.src = e.target.result;
                 preview.classList.remove('d-none');
             };

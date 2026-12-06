@@ -270,6 +270,7 @@ Route::middleware(['auth:web', 'role:admin'])->prefix('admin')->name('admin.')->
     // ── Exercise Library ────────────────────────────────────────
     Route::get('/exercises', [AdminAssessmentController::class, 'exercises'])->name('exercises.index');
     Route::post('/exercises', [AdminAssessmentController::class, 'storeExercise'])->name('exercises.store');
+    Route::put('/exercises/{id}', [AdminAssessmentController::class, 'updateExercise'])->name('exercises.update');
     Route::post('/exercises/{id}/toggle', [AdminAssessmentController::class, 'toggleExercise'])->name('exercises.toggle');
     Route::delete('/exercises/{id}', [AdminAssessmentController::class, 'destroyExercise'])->name('exercises.destroy');
 

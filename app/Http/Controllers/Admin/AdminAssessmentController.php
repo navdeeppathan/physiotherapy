@@ -151,6 +151,51 @@ class AdminAssessmentController extends Controller
     }
 
     /**
+     * PUT /admin/exercises/{id}
+     * Update an existing exercise
+     */
+    public function updateExercise(Request $request, $id)
+    {
+        $exercise = Exercise::findOrFail($id);
+
+        $request->validate([
+            'name'              => 'required|string|max:255',
+            'category'          => 'nullable|string|max:100',
+            'specialization_id' => 'nullable|exists:specializations,id',
+            'sets_default'      => 'required|integer|min:1',
+            'reps_default'      => 'required|integer|min:1',
+            'description'       => 'nullable|string',
+            'status'            => 'nullable|in:active,inactive',
+            'image'             => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+        ]);
+
+        $imagePath = $exercise->image;
+        if ($request->hasFile('image')) {
+            if ($imagePath && str_starts_with($imagePath, 'uploads/exercises/') && file_exists(public_path($imagePath))) {
+                @unlink(public_path($imagePath));
+            }
+            $file      = $request->file('image');
+            $filename  = time() . '_' . \Illuminate\Support\Str::slug($request->name) . '.' . $file->getClientOriginalExtension();
+            $file->move(public_path('uploads/exercises'), $filename);
+            $imagePath = 'uploads/exercises/' . $filename;
+        }
+
+        $exercise->update([
+            'name'              => $request->name,
+            'description'       => $request->description,
+            'image'             => $imagePath,
+            'category'          => $request->category,
+            'specialization_id' => $request->specialization_id ?: null,
+            'sets_default'      => $request->sets_default,
+            'reps_default'      => $request->reps_default,
+            'status'            => $request->status ?? $exercise->status,
+        ]);
+
+        return redirect()->route('admin.exercises.index')
+            ->with('success', 'Exercise updated successfully!');
+    }
+
+    /**
      * POST /admin/exercises/{id}/toggle
      * Toggle exercise status active/inactive
      */

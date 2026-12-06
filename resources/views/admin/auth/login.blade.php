@@ -469,7 +469,7 @@
         </div>
 
         <div class="left-content">
-            <p class="left-title">Doctor Admin<br>Portal</p>
+            <p class="left-title">Staff &amp; Admin<br>Portal</p>
             <p class="left-desc">Manage patients, appointments, and clinical operations from a single secure dashboard.</p>
         </div>
 
@@ -495,7 +495,7 @@
 
         <p class="right-eyebrow">Secure access</p>
         <h1 class="right-heading">Sign in</h1>
-        <p class="right-sub">Enter your credentials to access the admin panel.</p>
+        <p class="right-sub">Sign in as Admin, Field Sales, or Telecaller.</p>
 
         <form method="POST" action="{{ route('admin.login.check') }}">
             @csrf

@@ -290,6 +290,9 @@
                     <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/></svg>
                     Login
                 </a>
+                <a href="{{ route('admin.login') }}" class="pt-btn-login" style="border-color:#0B3559; color:#0B3559;">
+                    Staff Login
+                </a>
                 <a href="{{ route('patient.register') }}" class="pt-btn-signup">
                     <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
                     Sign Up Free
@@ -336,11 +339,20 @@
 <div class="pt-mobile-nav" id="ptMobileNav">
     <a href="/">Home</a>
     @guest
-        <a href="{{ route('login') }}">Login</a>
+        <a href="{{ route('login') }}">Patient Login</a>
+        <a href="{{ route('admin.login') }}" style="color:#0B3559; font-weight:700;">Staff / Sales / Telecaller Login</a>
         <a href="{{ route('patient.register') }}" class="pt-btn-signup">Sign Up Free</a>
     @endguest
     @auth
-        <a href="{{ route('patient.dashboard') }}">Dashboard</a>
+        @php
+            $dashRoute = match(Auth::user()->role) {
+                'sales' => route('sales.dashboard'),
+                'telecaller' => route('telecaller.dashboard'),
+                'admin' => route('admin.dashboard'),
+                default => route('patient.dashboard'),
+            };
+        @endphp
+        <a href="{{ $dashRoute }}">Dashboard</a>
         <form action="{{ route('patient.logout') }}" method="GET">
             @csrf
             <button type="submit" style="background:none;border:none;cursor:pointer;padding:10px 14px;color:#ef4444;font-size:15px;font-weight:600;text-align:left;width:100%;">Logout</button>

@@ -58,6 +58,7 @@
     <meta itemprop="name" content="@yield('title', 'Physiopii — Expert Physiotherapy Care at Home & Online Consultation')">
     <meta itemprop="description" content="@yield('meta_description', 'Book certified physiotherapists for personalized home visits and online consultations across India.')">
     <meta itemprop="image" content="@yield('og_image', $defaultPreviewImg)">
+    @include('partials.pwa-head')
 
     {{-- ── 3. TWITTER / X CARD META TAGS ── --}}
     <meta name="twitter:card" content="summary_large_image">
@@ -288,5 +289,6 @@
     @endif
 
     @yield('scripts')
+    @include('partials.pwa-install-script')
 </body>
 </html>

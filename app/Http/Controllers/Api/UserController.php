@@ -906,11 +906,26 @@ class UserController extends BaseApiController
             ]);
 
             if ($request->role === 'doctor') {
+                $rawSpec = $request->input('specialization_id') ?? $request->input('specialization');
+                $specId = 1;
+                if (is_numeric($rawSpec)) {
+                    $specId = (int) $rawSpec;
+                } elseif (is_string($rawSpec) && trim($rawSpec) !== '') {
+                    $specId = \App\Models\Specializations::whereRaw('LOWER(name) = ?', [strtolower(trim($rawSpec))])->value('id') ?? 1;
+                }
+
+                $expYears = null;
+                if ($request->filled('experience') && is_numeric($request->experience)) {
+                    $expYears = (int) $request->experience;
+                } elseif ($request->filled('experience_years') && is_numeric($request->experience_years)) {
+                    $expYears = (int) $request->experience_years;
+                }
+
                 DoctorProfile::create([
                     'user_id'                => $user->id,
-                    'specialization_id'      => $request->specialization ?? '1',
+                    'specialization_id'      => $specId,
                     'qualification'          => $request->qualification ?? 'BPT',
-                    'experience_years'       => $request->experience,
+                    'experience_years'       => $expYears,
                     'clinic_address'         => $request->clinic_address ?? $request->address,
                     'city'                   => $request->city,
                     'state'                  => $request->state,
@@ -965,9 +980,17 @@ class UserController extends BaseApiController
                 }
             }
 
+            \Log::error('User Registration Failed: ' . $e->getMessage(), [
+                'file'  => $e->getFile(),
+                'line'  => $e->getLine(),
+                'role'  => $request->role,
+                'email' => $request->email,
+                'phone' => $request->phone,
+            ]);
+
             return response()->json([
                 'status'=>false,
-                'message'=>'Registration failed and was reverted. Please try again.',
+                'message'=>'Registration failed: ' . $e->getMessage(),
                 'error'=>$e->getMessage()
             ],500);
         }

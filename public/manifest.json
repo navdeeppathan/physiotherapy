@@ -1,0 +1,25 @@
+{
+  "name": "PhysioPii CRM & Physiotherapy",
+  "short_name": "PhysioPii",
+  "description": "PhysioPii Leads, Telecalling, Sales & Admin Portal",
+  "start_url": "/admin-login",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0F1E3A",
+  "theme_color": "#2563EB",
+  "icons": [
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/og-square.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

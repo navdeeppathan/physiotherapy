@@ -23,6 +23,7 @@
     <link rel="canonical" href="http://physiotherapy.infoharry.in/">
     <link rel="icon" href="{{asset('logo.png')}}" type="image/jpeg">
     <link rel="apple-touch-icon" href="{{asset('logo.png')}}">
+    @include('partials.pwa-head')
 
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -886,6 +887,34 @@
             </div>
 
             <div class="nav-item">
+                <a href="{{ route('admin.leads.index') }}"
+                   data-tooltip="Leads CRM"
+                   class="nav-link {{ Request::is('admin/leads*') ? 'active' : '' }}">
+                    <span class="nav-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        </svg>
+                    </span>
+                    <span class="nav-text">Leads CRM</span>
+                </a>
+            </div>
+
+            <div class="nav-item">
+                <a href="{{ route('admin.staff.index') }}"
+                   data-tooltip="Sales &amp; Telecallers"
+                   class="nav-link {{ Request::is('admin/staff*') ? 'active' : '' }}">
+                    <span class="nav-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
+                        </svg>
+                    </span>
+                    <span class="nav-text">Sales &amp; Telecallers</span>
+                </a>
+            </div>
+
+            <div class="nav-item">
                 <a href="{{ route('admin.appointment-transfer-requests.index') }}"
                    data-tooltip="Transfer Requests"
                    class="nav-link {{ Request::is('admin/appointment-transfer-requests*') ? 'active' : '' }}">
@@ -1179,5 +1208,6 @@
 
         initChart();
     </script>
+    @include('partials.pwa-install-script')
 </body>
 </html>

@@ -494,16 +494,30 @@ class AuthController extends Controller
 
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
+            $loggedUser = Auth::user();
 
-            if (Auth::user()->role === 'admin') {
+            if ($loggedUser->status === 'inactive') {
+                Auth::logout();
+                return back()->with('error', 'Your account is inactive. Please contact Admin.');
+            }
+
+            if ($loggedUser->role === 'admin') {
                 return redirect()->route('admin.dashboard');
             }
 
-            if (Auth::user()->role === 'patient') {
+            if ($loggedUser->role === 'sales') {
+                return redirect()->route('sales.dashboard');
+            }
+
+            if ($loggedUser->role === 'telecaller') {
+                return redirect()->route('telecaller.dashboard');
+            }
+
+            if ($loggedUser->role === 'patient') {
                 return redirect()->route('home');
             }
 
-            return redirect('/admin/dashboard');
+            return redirect('/');
         }
 
         return back()->with('error', 'Invalid email or password');

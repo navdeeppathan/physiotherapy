@@ -12,17 +12,24 @@ class RoleMiddleware
         $user = $request->user();
 
         if (!$user) {
-            return response()->json([
-                'status' => false,
-                'message' => 'Unauthenticated'
-            ], 401);
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Unauthenticated'
+                ], 401);
+            }
+            return redirect()->route('admin.login');
         }
 
-        if ($user->role !== $role) {
-            return response()->json([
-                'status' => false,
-                'message' => 'Unauthorized access'
-            ], 403);
+        $allowedRoles = array_map('trim', explode(',', $role));
+        if (!in_array($user->role, $allowedRoles, true)) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Unauthorized access'
+                ], 403);
+            }
+            abort(403, 'Unauthorized access');
         }
 
         return $next($request);

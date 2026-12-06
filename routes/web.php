@@ -27,6 +27,10 @@ use App\Http\Controllers\Admin\AdminNotificationController;
 use App\Http\Controllers\Admin\AdminDoctorSlotController;
 use App\Http\Controllers\Admin\AdminReportController;
 use App\Http\Controllers\Admin\AdminInvoiceController;
+use App\Http\Controllers\Admin\AdminLeadController;
+use App\Http\Controllers\Admin\AdminStaffController;
+use App\Http\Controllers\Sales\SalesLeadController;
+use App\Http\Controllers\Telecaller\TelecallerLeadController;
 use App\Http\Controllers\PincodeController;
 
 Route::get('/sitemap.xml', function () {
@@ -308,6 +312,20 @@ Route::middleware(['auth:web', 'role:admin'])->prefix('admin')->name('admin.')->
     Route::delete('/invoices/{id}', [AdminInvoiceController::class, 'destroy'])->name('invoices.destroy');
     Route::get('/invoices/{id}/download', [AdminInvoiceController::class, 'downloadPdf'])->name('invoices.download');
 
+    // ── Leads CRM & Sales / Telecaller Team ───────────────────
+    Route::get('/leads', [AdminLeadController::class, 'index'])->name('leads.index');
+    Route::post('/leads', [AdminLeadController::class, 'store'])->name('leads.store');
+    Route::get('/leads/{id}', [AdminLeadController::class, 'show'])->name('leads.show');
+    Route::post('/leads/{id}/assign', [AdminLeadController::class, 'assign'])->name('leads.assign');
+    Route::post('/leads/{id}/followup', [AdminLeadController::class, 'addFollowup'])->name('leads.followup');
+    Route::post('/leads/{id}/convert', [AdminLeadController::class, 'convertToAppointment'])->name('leads.convert');
+    Route::delete('/leads/{id}', [AdminLeadController::class, 'destroy'])->name('leads.destroy');
+
+    Route::get('/staff', [AdminStaffController::class, 'index'])->name('staff.index');
+    Route::post('/staff', [AdminStaffController::class, 'store'])->name('staff.store');
+    Route::put('/staff/{id}', [AdminStaffController::class, 'update'])->name('staff.update');
+    Route::delete('/staff/{id}', [AdminStaffController::class, 'destroy'])->name('staff.destroy');
+
     // ── Postal PIN Code Lookup (City & State Auto-detect) ──────
     Route::get('/pincode/{pincode}', [PincodeController::class, 'lookup'])->name('pincode.lookup');
 
@@ -337,5 +355,20 @@ Route::middleware(['auth:web', 'role:admin'])->prefix('admin')->name('admin.')->
             return redirect()->back()->with('error', 'Error clearing cache: ' . $e->getMessage());
         }
     })->name('clear.cache');
+});
+
+// ── Sales Executive PWA Portal ────────────────────────────────
+Route::middleware(['auth:web', 'role:sales,admin'])->prefix('sales')->name('sales.')->group(function () {
+    Route::get('/', [SalesLeadController::class, 'dashboard'])->name('dashboard');
+    Route::post('/leads', [SalesLeadController::class, 'store'])->name('leads.store');
+});
+
+// ── Telecaller Follow-up & Booking Portal ─────────────────────
+Route::middleware(['auth:web', 'role:telecaller,admin'])->prefix('telecaller')->name('telecaller.')->group(function () {
+    Route::get('/', [TelecallerLeadController::class, 'dashboard'])->name('dashboard');
+    Route::get('/leads/{id}', [TelecallerLeadController::class, 'show'])->name('leads.show');
+    Route::post('/leads/{id}/followup', [TelecallerLeadController::class, 'addFollowup'])->name('leads.followup');
+    Route::post('/leads/{id}/convert', [TelecallerLeadController::class, 'convertToAppointment'])->name('leads.convert');
+    Route::get('/doctor-slots', [TelecallerLeadController::class, 'getSlots'])->name('doctor.slots');
 });
 

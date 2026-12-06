@@ -914,11 +914,12 @@ class UserController extends BaseApiController
                     $specId = \App\Models\Specializations::whereRaw('LOWER(name) = ?', [strtolower(trim($rawSpec))])->value('id') ?? 1;
                 }
 
-                $expYears = null;
-                if ($request->filled('experience') && is_numeric($request->experience)) {
-                    $expYears = (int) $request->experience;
-                } elseif ($request->filled('experience_years') && is_numeric($request->experience_years)) {
-                    $expYears = (int) $request->experience_years;
+                $rawExp = $request->input('experience') ?? $request->input('experience_years');
+                $expYears = 0;
+                if (is_numeric($rawExp)) {
+                    $expYears = max(0, (int) $rawExp);
+                } elseif (is_string($rawExp) && preg_match('/\d+/', $rawExp, $m)) {
+                    $expYears = (int) $m[0];
                 }
 
                 DoctorProfile::create([

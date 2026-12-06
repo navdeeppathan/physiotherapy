@@ -419,8 +419,11 @@
             gap: 0;
         }
 
-        .left-hero {
-            display: none;
+        .ecg-wrap,
+        .left-content,
+        .left-stats,
+        .login-footer {
+            display: none !important;
         }
 
         .login-right {

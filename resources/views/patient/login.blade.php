@@ -251,13 +251,16 @@
 
     /* Responsive */
     @media (max-width: 768px) {
-        .login-card { flex-direction: column; }
-        .login-panel-left { width: 100%; padding: 36px 28px; }
-        .login-panel-right { padding: 36px 28px; }
-        .lpl-features { display: none; }
+        .login-page-center { padding: 14px 12px; align-items: flex-start; }
+        .login-card { flex-direction: column; border-radius: 16px; }
+        .login-panel-left { width: 100%; padding: 16px 20px; gap: 0; }
+        .lpl-main, .lpl-features { display: none !important; }
+        .login-panel-right { padding: 22px 20px; }
+        .lpr-heading { font-size: 21px; }
+        .lpr-sub { margin-bottom: 16px; }
     }
     @media (max-width: 420px) {
-        .login-panel-right { padding: 28px 20px; }
+        .login-panel-right { padding: 20px 16px; }
     }
 </style>
 

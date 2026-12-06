@@ -409,15 +409,8 @@
 
                     <div class="form-grid">
                         <div class="form-group">
-                            <label class="form-label">Specialization</label>
-                            <select name="specialization" class="form-control">
-                                <option value="">Select Specialization</option>
-                                @foreach($specializations as $spec)
-                                    <option value="{{ $spec->id }}" {{ old('specialization') == $spec->id ? 'selected' : '' }}>
-                                        {{ $spec->name }}
-                                    </option>
-                                @endforeach
-                            </select>
+                            <label class="form-label">Specializations (Multiple)</label>
+                            @include('admin.users.partials.multi-specialization-picker', ['specializations' => $specializations, 'selectedSpecValue' => ''])
                         </div>
                         <div class="form-group">
                             <label class="form-label">Qualification</label>

@@ -129,7 +129,9 @@ class AuthController extends Controller
         $adminFeeType = $request->input('admin_fee_type', 'fixed');
 
         $doctor->profile()->create([
-            'specialization'         => $request->specialization,
+            'specialization'         => $request->has('specializations')
+                ? implode(',', array_filter((array) $request->input('specializations')))
+                : $request->specialization,
             'qualification'          => $request->qualification ?? '',
             'experience_years'       => $request->experience_years,
             'consultation_fee'       => $doctorFee,
@@ -255,7 +257,9 @@ class AuthController extends Controller
         $doctor->profile()->updateOrCreate(
             ['user_id'=>$doctor->id],
             [
-                'specialization'         => $request->specialization,
+                'specialization'         => $request->has('specializations')
+                ? implode(',', array_filter((array) $request->input('specializations')))
+                : $request->specialization,
                 'qualification'          => $request->qualification ?? '',
                 'experience_years'       => $request->experience_years,
                 'consultation_fee'       => $doctorFee,

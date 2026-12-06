@@ -210,6 +210,78 @@ class AdminAssessmentController extends Controller
     }
 
     /**
+     * POST /admin/exercises/import-default
+     * Seed all 55 Physiotherapy Conditions & Exercises
+     */
+    public function importDefaultExercises()
+    {
+        $result = \Database\Seeders\PhysiotherapyExercisesSeeder::seedAll();
+
+        return redirect()->route('admin.exercises.index')->with(
+            'success',
+            "Imported {$result['conditions_added']} new condition(s) and {$result['exercises_added']} new exercise(s)!"
+        );
+    }
+
+    /**
+     * POST /admin/exercises/bulk-import
+     * Import multiple exercises (one per line) for a selected or new condition
+     */
+    public function bulkImportExercises(Request $request)
+    {
+        $request->validate([
+            'specialization_id'  => 'nullable|exists:specializations,id',
+            'new_condition_name' => 'nullable|string|max:255',
+            'category'           => 'nullable|string|max:100',
+            'sets_default'       => 'required|integer|min:1',
+            'reps_default'       => 'required|integer|min:1',
+            'exercises_list'     => 'required|string',
+        ]);
+
+        $specId = $request->specialization_id;
+        $cat = trim((string) $request->category);
+
+        if (!$specId && $request->filled('new_condition_name')) {
+            $condName = trim($request->new_condition_name);
+            $spec = \App\Models\Specializations::whereRaw('LOWER(name) = ?', [strtolower($condName)])->first();
+            if (!$spec) {
+                $spec = \App\Models\Specializations::create([
+                    'name'        => $condName,
+                    'description' => ($cat ? $cat . ' ' : '') . 'Rehabilitation',
+                    'status'      => 1,
+                ]);
+            }
+            $specId = $spec->id;
+        }
+
+        $lines = preg_split('/\r\n|\r|\n/', $request->exercises_list);
+        $added = 0;
+        foreach ($lines as $line) {
+            $name = trim($line);
+            if ($name === '') continue;
+
+            $exists = Exercise::where('specialization_id', $specId ?: null)
+                ->whereRaw('LOWER(name) = ?', [strtolower($name)])
+                ->exists();
+
+            if (!$exists) {
+                Exercise::create([
+                    'name'              => $name,
+                    'category'          => $cat ?: null,
+                    'specialization_id' => $specId ?: null,
+                    'sets_default'      => $request->sets_default,
+                    'reps_default'      => $request->reps_default,
+                    'status'            => 'active',
+                ]);
+                $added++;
+            }
+        }
+
+        return redirect()->route('admin.exercises.index')
+            ->with('success', "Bulk imported {$added} exercise(s) successfully!");
+    }
+
+    /**
      * DELETE /admin/exercises/{id}
      */
     public function destroyExercise($id)

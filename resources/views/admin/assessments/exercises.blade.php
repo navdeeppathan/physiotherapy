@@ -5,16 +5,28 @@
     <div class="container-fluid">
 
         {{-- Header --}}
-        <div class="d-flex align-items-center justify-content-between mb-4">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-4">
             <div>
                 <h1 class="h3 mb-0 text-gray-800 font-weight-bold">
                     <i class="fas fa-dumbbell text-warning me-2"></i> Exercise Library
                 </h1>
                 <p class="text-muted small mb-0">Manage exercises used in patient treatment plans.</p>
             </div>
-            <button class="btn btn-primary btn-sm rounded-3 px-3" data-bs-toggle="modal" data-bs-target="#addExerciseModal">
-                <i class="fas fa-plus me-1"></i> Add Exercise
-            </button>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <form action="{{ route('admin.exercises.import-default') }}" method="POST" class="d-inline"
+                      onsubmit="return confirm('Import all 55 Physiotherapy Conditions & Exercises? Existing items will not be duplicated.');">
+                    @csrf
+                    <button type="submit" class="btn btn-success btn-sm rounded-3 px-3">
+                        <i class="fas fa-file-import me-1"></i> Import 55 Conditions &amp; Exercises
+                    </button>
+                </form>
+                <button class="btn btn-outline-primary btn-sm rounded-3 px-3" data-bs-toggle="modal" data-bs-target="#bulkImportExerciseModal">
+                    <i class="fas fa-list-ul me-1"></i> Bulk Import
+                </button>
+                <button class="btn btn-primary btn-sm rounded-3 px-3" data-bs-toggle="modal" data-bs-target="#addExerciseModal">
+                    <i class="fas fa-plus me-1"></i> Add Exercise
+                </button>
+            </div>
         </div>
 
         @if(session('success'))
@@ -301,6 +313,63 @@
                             data-bs-dismiss="modal">Cancel</button>
                     <button type="submit" class="btn btn-primary btn-sm rounded-3 px-4">
                         <i class="fas fa-save me-1"></i> Save Exercise
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{{-- Bulk Import Exercises Modal --}}
+<div class="modal fade" id="bulkImportExerciseModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-semibold">
+                    <i class="fas fa-list-ul text-primary me-2"></i>Bulk Import Exercises (One Per Line)
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form action="{{ route('admin.exercises.bulk-import') }}" method="POST">
+                @csrf
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Existing Condition (Specialization)</label>
+                            <select name="specialization_id" class="form-select rounded-3">
+                                <option value="">-- Select Condition (or type new below) --</option>
+                                @foreach($conditions as $c)
+                                    <option value="{{ $c->id }}">{{ $c->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Or Create New Condition Name</label>
+                            <input type="text" name="new_condition_name" class="form-control rounded-3" placeholder="e.g. Stroke (CVA)">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Category</label>
+                            <input type="text" name="category" class="form-control rounded-3" placeholder="e.g. Neurological, Spine">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Default Sets *</label>
+                            <input type="number" name="sets_default" value="3" min="1" class="form-control rounded-3" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Default Reps *</label>
+                            <input type="number" name="reps_default" value="10" min="1" class="form-control rounded-3" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Exercises List (One Exercise Per Line) *</label>
+                            <textarea name="exercises_list" rows="7" class="form-control rounded-3" required
+                                      placeholder="Passive ROM&#10;Active-assisted ROM&#10;Bridging&#10;Sitting balance&#10;Sit-to-stand"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-outline-secondary btn-sm rounded-3 px-3" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary btn-sm rounded-3 px-4">
+                        <i class="fas fa-upload me-1"></i> Import Exercises
                     </button>
                 </div>
             </form>

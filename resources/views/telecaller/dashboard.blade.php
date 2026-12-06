@@ -196,7 +196,7 @@
                     <a href="{{ route('admin.leads.index') }}" class="list-group-item list-group-item-action border-0 rounded-3">Admin CRM</a>
                 @endif
             </div>
-            <form action="{{ route('admin.logout') }}" method="POST" class="border-top pt-3">
+            <form action="{{ route('staff.logout') }}" method="POST" class="border-top pt-3">
                 @csrf
                 <button type="submit" class="btn btn-outline-danger w-100 rounded-3 fw-semibold">Logout</button>
             </form>

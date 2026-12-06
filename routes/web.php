@@ -357,6 +357,9 @@ Route::middleware(['auth:web', 'role:admin'])->prefix('admin')->name('admin.')->
     })->name('clear.cache');
 });
 
+// ── Shared Staff / Admin Logout (allows admin, sales, telecaller) ──
+Route::middleware(['auth:web'])->post('/staff-logout', [AuthController::class, 'logout'])->name('staff.logout');
+
 // ── Sales Executive PWA Portal ────────────────────────────────
 Route::middleware(['auth:web', 'role:sales,admin'])->prefix('sales')->name('sales.')->group(function () {
     Route::get('/', [SalesLeadController::class, 'dashboard'])->name('dashboard');

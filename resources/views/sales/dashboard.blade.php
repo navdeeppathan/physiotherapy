@@ -374,7 +374,7 @@
                     <div>{{ $user->phone }}</div>
                     <div>{{ $user->email }}</div>
                 </div>
-                <form action="{{ route('admin.logout') }}" method="POST">
+                <form action="{{ route('staff.logout') }}" method="POST">
                     @csrf
                     <button type="submit" class="btn btn-outline-danger w-100 rounded-3 fw-semibold">Logout</button>
                 </form>

@@ -1995,6 +1995,102 @@ a {
         align-items: flex-start;
     }
 }
+
+/* ── Mobile App Polish & Overlap Fixes (<= 768px) ── */
+@media (max-width: 768px) {
+    body {
+        padding-bottom: calc(70px + env(safe-area-inset-bottom));
+    }
+    .kn-navbar-wrapper {
+        padding: 10px 0 !important;
+    }
+    .kn-brand-logo-img {
+        height: 36px !important;
+        max-width: 145px !important;
+        object-fit: contain;
+    }
+    .kn-nav-actions {
+        gap: 10px !important;
+    }
+    .kn-login-link {
+        font-size: 13px !important;
+        white-space: nowrap;
+        padding: 6px 12px !important;
+        border: 1px solid #CBD5E1;
+        border-radius: 50px;
+    }
+    .kn-btn-nav-book {
+        display: none !important;
+    }
+    .kn-mobile-toggle {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        background: #F1F5F9;
+        color: #0B3559;
+        border: none;
+    }
+    .kn-hero-slide {
+        padding-bottom: 84px !important;
+    }
+    .kn-hero-controls-bar {
+        bottom: 22px !important;
+    }
+    .kn-search-outer {
+        margin-top: -14px !important;
+    }
+    .kn-search-header-row {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 8px !important;
+    }
+    .kn-search-tag {
+        white-space: nowrap;
+        font-size: 11.5px !important;
+    }
+}
+
+.pt-app-bottom-nav {
+    display: none;
+}
+@media (max-width: 768px) {
+    .pt-app-bottom-nav {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 1050;
+        background: #ffffff;
+        border-top: 1px solid #E2E8F0;
+        box-shadow: 0 -4px 20px rgba(11, 53, 89, 0.08);
+        padding: 6px 8px calc(8px + env(safe-area-inset-bottom));
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+    }
+    .pt-app-bnav-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        text-decoration: none;
+        color: #64748B;
+        font-size: 10.5px;
+        font-weight: 600;
+        padding: 4px 0;
+    }
+    .pt-app-bnav-item.active,
+    .pt-app-bnav-item:hover {
+        color: #0B3559;
+        font-weight: 700;
+    }
+    .pt-app-bnav-item.active i {
+        color: #0D9488;
+    }
+}
 </style>
 
 <div class="kn-main-wrapper">
@@ -2062,8 +2158,9 @@ a {
                 <li><a href="{{ route('patient.dashboard') }}">My Dashboard</a></li>
                 <li><a href="{{ route('patient.logout') }}">Logout</a></li>
             @else
-                <li><a href="{{ route('login') }}">Login</a></li>
+                <li><a href="{{ route('login') }}">Patient Login</a></li>
                 <li><a href="{{ route('patient.register') }}">Register as Patient</a></li>
+                <li><a href="{{ route('admin.login') }}" style="color:#0B3559; font-weight:700;">Staff / Sales / Telecaller Login</a></li>
             @endauth
         </ul>
         <a href="#search-bar" class="kn-btn-primary" style="width: 100%;">
@@ -3790,4 +3887,31 @@ document.addEventListener('DOMContentLoaded', function () {
     } catch (err) {}
 });
 </script>
+
+{{-- Mobile App Bottom Navigation --}}
+<nav class="pt-app-bottom-nav" aria-label="Mobile Navigation">
+    <a href="{{ route('home') }}" class="pt-app-bnav-item active">
+        <i class="fa-solid fa-house" style="font-size: 17px;"></i>
+        <span>Home</span>
+    </a>
+    <a href="#specialists" class="pt-app-bnav-item">
+        <i class="fa-solid fa-user-doctor" style="font-size: 17px;"></i>
+        <span>Doctors</span>
+    </a>
+    <a href="#search-bar" class="pt-app-bnav-item">
+        <i class="fa-solid fa-calendar-check" style="font-size: 17px;"></i>
+        <span>Book</span>
+    </a>
+    @auth
+        <a href="{{ route('patient.dashboard') }}" class="pt-app-bnav-item">
+            <i class="fa-solid fa-circle-user" style="font-size: 17px;"></i>
+            <span>Dashboard</span>
+        </a>
+    @else
+        <a href="{{ route('login') }}" class="pt-app-bnav-item">
+            <i class="fa-solid fa-right-to-bracket" style="font-size: 17px;"></i>
+            <span>Login</span>
+        </a>
+    @endauth
+</nav>
 @endsection

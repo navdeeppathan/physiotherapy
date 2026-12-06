@@ -116,6 +116,12 @@
             <td style="border: 1px solid #374151; padding: 5px 8px; font-weight: 700;">Place of Supply</td>
             <td style="border: 1px solid #374151; padding: 5px 8px;">{{ $invoice->place_of_supply ?: 'Maharashtra' }}</td>
         </tr>
+        @if(!empty($invoice->consultant_doctor_name))
+        <tr>
+            <td style="border: 1px solid #374151; padding: 5px 8px; font-weight: 700;">Consultant Doctor</td>
+            <td colspan="3" style="border: 1px solid #374151; padding: 5px 8px;">{{ $invoice->consultant_doctor_name }}</td>
+        </tr>
+        @endif
         <tr>
             <td style="border: 1px solid #374151; padding: 5px 8px; font-weight: 700; vertical-align: top;">Address</td>
             <td colspan="3" style="border: 1px solid #374151; padding: 5px 8px;">{{ $invoice->address ?: '-' }}</td>

@@ -79,6 +79,7 @@ class AdminInvoiceController extends Controller
                 'practice_gstin'          => $validated['practice_gstin'] ?? 'Not applicable / Unregistered — exempt supplies only',
                 'header_gstrn'            => $validated['header_gstrn'] ?? '27AAQCM4347PIZL',
                 'patient_name'            => $validated['patient_name'],
+                'consultant_doctor_name'  => $validated['consultant_doctor_name'] ?? null,
                 'age_gender'              => $validated['age_gender'] ?? null,
                 'contact'                 => $validated['contact'] ?? null,
                 'place_of_supply'         => $validated['place_of_supply'] ?? 'Maharashtra',
@@ -154,6 +155,7 @@ class AdminInvoiceController extends Controller
                 'practice_gstin'          => $validated['practice_gstin'] ?? 'Not applicable / Unregistered — exempt supplies only',
                 'header_gstrn'            => $validated['header_gstrn'] ?? '27AAQCM4347PIZL',
                 'patient_name'            => $validated['patient_name'],
+                'consultant_doctor_name'  => $validated['consultant_doctor_name'] ?? null,
                 'age_gender'              => $validated['age_gender'] ?? null,
                 'contact'                 => $validated['contact'] ?? null,
                 'place_of_supply'         => $validated['place_of_supply'] ?? 'Maharashtra',
@@ -235,6 +237,7 @@ class AdminInvoiceController extends Controller
             'practice_gstin'          => ['nullable', 'string', 'max:191'],
             'header_gstrn'            => ['nullable', 'string', 'max:50'],
             'patient_name'            => ['required', 'string', 'max:191'],
+            'consultant_doctor_name'  => ['nullable', 'string', 'max:191'],
             'age_gender'              => ['nullable', 'string', 'max:50'],
             'contact'                 => ['nullable', 'string', 'max:50'],
             'place_of_supply'         => ['nullable', 'string', 'max:100'],
@@ -395,6 +398,7 @@ class AdminInvoiceController extends Controller
                 $table->string('practice_gstin')->default('Not applicable / Unregistered — exempt supplies only');
                 $table->string('header_gstrn')->default('27AAQCM4347PIZL');
                 $table->string('patient_name');
+                $table->string('consultant_doctor_name')->nullable();
                 $table->string('age_gender')->nullable();
                 $table->string('contact')->nullable();
                 $table->string('place_of_supply')->default('Maharashtra');
@@ -419,6 +423,9 @@ class AdminInvoiceController extends Controller
                 }
                 if (!Schema::hasColumn('invoices', 'stamp_image')) {
                     $table->string('stamp_image')->nullable()->after('signature_image');
+                }
+                if (!Schema::hasColumn('invoices', 'consultant_doctor_name')) {
+                    $table->string('consultant_doctor_name')->nullable()->after('patient_name');
                 }
             });
         }

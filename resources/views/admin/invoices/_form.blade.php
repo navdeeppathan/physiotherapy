@@ -192,7 +192,13 @@
                    value="{{ old('place_of_supply', $isEdit ? $invoice->place_of_supply : 'Maharashtra') }}"
                    class="form-control inv-input" placeholder="Maharashtra">
         </div>
-        <div class="col-12">
+        <div class="col-md-4">
+            <label class="inv-label">Consultant Doctor Name</label>
+            <input type="text" name="consultant_doctor_name" id="consultant_doctor_name_input"
+                   value="{{ old('consultant_doctor_name', $isEdit ? $invoice->consultant_doctor_name : '') }}"
+                   class="form-control inv-input" placeholder="e.g. Dr. Rahul Sharma">
+        </div>
+        <div class="col-md-8">
             <label class="inv-label">Address</label>
             <textarea name="address" id="address_input" rows="2" class="form-control inv-input"
                       placeholder="Full recipient / patient / hospital address...">{{ old('address', $isEdit ? $invoice->address : '') }}</textarea>

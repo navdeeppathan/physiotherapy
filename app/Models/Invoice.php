@@ -22,6 +22,7 @@ class Invoice extends Model
         'practice_gstin',
         'header_gstrn',
         'patient_name',
+        'consultant_doctor_name',
         'age_gender',
         'contact',
         'place_of_supply',

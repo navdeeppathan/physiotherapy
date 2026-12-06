@@ -29,6 +29,7 @@ use App\Http\Controllers\Admin\AdminReportController;
 use App\Http\Controllers\Admin\AdminInvoiceController;
 use App\Http\Controllers\Admin\AdminLeadController;
 use App\Http\Controllers\Admin\AdminStaffController;
+use App\Http\Controllers\Admin\AdminMailTestController;
 use App\Http\Controllers\Sales\SalesLeadController;
 use App\Http\Controllers\Telecaller\TelecallerLeadController;
 use App\Http\Controllers\PincodeController;
@@ -327,6 +328,11 @@ Route::middleware(['auth:web', 'role:admin'])->prefix('admin')->name('admin.')->
     Route::post('/staff', [AdminStaffController::class, 'store'])->name('staff.store');
     Route::put('/staff/{id}', [AdminStaffController::class, 'update'])->name('staff.update');
     Route::delete('/staff/{id}', [AdminStaffController::class, 'destroy'])->name('staff.destroy');
+
+    // ── SMTP & Email Tester ─────────────────────────────────────
+    Route::get('/mail-test', [AdminMailTestController::class, 'index'])->name('mail-test.index');
+    Route::post('/mail-test/send', [AdminMailTestController::class, 'sendTest'])->name('mail-test.send');
+    Route::post('/mail-test/save', [AdminMailTestController::class, 'saveConfig'])->name('mail-test.save');
 
     // ── Postal PIN Code Lookup (City & State Auto-detect) ──────
     Route::get('/pincode/{pincode}', [PincodeController::class, 'lookup'])->name('pincode.lookup');

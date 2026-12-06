@@ -1,17 +1,18 @@
-const CACHE_NAME = 'physiopii-pwa-v1';
+const CACHE_NAME = 'physiopii-pwa-v2';
 
 self.addEventListener('install', (event) => {
     self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
-    event.waitUntil(clients.claim());
+    event.waitUntil(
+        caches.keys().then((keys) =>
+            Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+        ).then(() => clients.claim())
+    );
 });
 
-// Network-first strategy so CRM data & auth sessions are always fresh
 self.addEventListener('fetch', (event) => {
     if (event.request.method !== 'GET') return;
-    event.respondWith(
-        fetch(event.request).catch(() => caches.match(event.request))
-    );
+    event.respondWith(fetch(event.request));
 });

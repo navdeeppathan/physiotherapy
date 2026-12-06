@@ -561,6 +561,12 @@
             </button>
 
         </form>
+
+        <div style="text-align: center; margin-top: 14px;">
+            <a href="/" style="font-size: 12.5px; font-weight: 600; color: #2563EB; text-decoration: none;">
+                &larr; Back to PhysioPii Home
+            </a>
+        </div>
       
 
         <div class="login-footer">

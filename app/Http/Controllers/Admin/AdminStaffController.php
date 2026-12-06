@@ -40,6 +40,11 @@ class AdminStaffController extends Controller
     {
         LeadService::ensureTablesExist();
 
+        $request->merge([
+            'email' => trim((string) $request->input('email')),
+            'phone' => trim((string) $request->input('phone')),
+        ]);
+
         $validated = $request->validate([
             'name'              => 'required|string|max:191',
             'email'             => 'required|email|unique:users,email',
@@ -49,15 +54,21 @@ class AdminStaffController extends Controller
             'password'          => 'required|string|min:6',
         ]);
 
-        User::create([
-            'name'              => $validated['name'],
-            'email'             => $validated['email'],
-            'phone'             => $validated['phone'],
-            'role'              => $validated['role'],
-            'assigned_hospital' => $validated['role'] === 'sales' ? ($validated['assigned_hospital'] ?? null) : null,
-            'password'          => Hash::make($validated['password']),
-            'status'            => 'active',
-        ]);
+        try {
+            User::create([
+                'name'              => $validated['name'],
+                'email'             => $validated['email'],
+                'phone'             => $validated['phone'],
+                'role'              => $validated['role'],
+                'assigned_hospital' => $validated['role'] === 'sales' ? ($validated['assigned_hospital'] ?? null) : null,
+                'password'          => Hash::make($validated['password']),
+                'status'            => 'active',
+            ]);
+        } catch (\Illuminate\Database\QueryException $e) {
+            return back()->withInput()->withErrors([
+                'phone' => 'This phone number or email is already registered with another account. Please use a different one.',
+            ]);
+        }
 
         return redirect()->route('admin.staff.index')->with('success', ucfirst($validated['role']) . ' account created successfully.');
     }
@@ -66,6 +77,11 @@ class AdminStaffController extends Controller
     {
         LeadService::ensureTablesExist();
         $user = User::whereIn('role', ['sales', 'telecaller'])->findOrFail($id);
+
+        $request->merge([
+            'email' => trim((string) $request->input('email')),
+            'phone' => trim((string) $request->input('phone')),
+        ]);
 
         $validated = $request->validate([
             'name'              => 'required|string|max:191',
@@ -90,7 +106,13 @@ class AdminStaffController extends Controller
             $data['password'] = Hash::make($validated['password']);
         }
 
-        $user->update($data);
+        try {
+            $user->update($data);
+        } catch (\Illuminate\Database\QueryException $e) {
+            return back()->withInput()->withErrors([
+                'phone' => 'This phone number or email is already registered with another account.',
+            ]);
+        }
 
         return redirect()->route('admin.staff.index')->with('success', 'Staff account updated successfully.');
     }

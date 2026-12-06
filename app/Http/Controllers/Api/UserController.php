@@ -280,6 +280,13 @@ class UserController extends BaseApiController
                 ], 403);
             }
 
+            if ($user->status !== 'active') {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Your doctor account is currently inactive and pending Admin approval. Please wait for Admin to activate your account.'
+                ], 403);
+            }
+
             // ✅ Password Login: If password is provided in login request, verify directly
             if ($request->filled('password')) {
                 if ($user->status !== 'active') {
@@ -480,6 +487,13 @@ class UserController extends BaseApiController
                     'status' => false,
                     'message' => "This account is registered as a " . ucfirst($user->role) . " account, not a Doctor account. Please use the Patient app to log in.",
                     'role' => $user->role
+                ], 403);
+            }
+
+            if ($user->status !== 'active') {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Your doctor account is currently inactive and pending Admin approval. Please wait for Admin to activate your account.'
                 ], 403);
             }
 
@@ -859,7 +873,8 @@ class UserController extends BaseApiController
                 );
             }
 
-            $token = Str::random(60);
+            $isDoctor = ($request->role === 'doctor');
+            $token = $isDoctor ? null : Str::random(60);
 
             $user = User::create([
                 'role' => $request->role,
@@ -885,8 +900,8 @@ class UserController extends BaseApiController
 
                 'default_start_time' => $startTime,
                 'default_end_time' => $endTime,
-                'status' => 'active',
-                'api_token' => hash('sha256', $token),
+                'status' => $isDoctor ? 'inactive' : 'active',
+                'api_token' => $token ? hash('sha256', $token) : null,
             ]);
 
             if ($request->role === 'doctor') {
@@ -929,12 +944,15 @@ class UserController extends BaseApiController
             DB::commit();
 
             return response()->json([
-                'status'=>true,
-                'message'=>ucfirst($request->role) . ' registered successfully',
-                'token' => $token,
-                'token_type' => 'Bearer',
-                'role' => $user->role,
-                'data'=>$user->load('documents')
+                'status'            => true,
+                'requires_approval' => $isDoctor,
+                'message'           => $isDoctor
+                    ? 'Doctor registered successfully. Your account is inactive and pending Admin approval.'
+                    : ucfirst($request->role) . ' registered successfully',
+                'token'             => $token,
+                'token_type'        => $token ? 'Bearer' : null,
+                'role'              => $user->role,
+                'data'              => $user->load('documents')
             ],201);
 
 

@@ -403,33 +403,42 @@
 
     /* ── RESPONSIVE ── */
     @media (max-width: 768px) {
+        body {
+            padding: 12px;
+            align-items: center;
+        }
         .login-wrapper {
             flex-direction: column;
             min-height: auto;
+            border-radius: 16px;
         }
 
         .login-left {
             width: 100%;
-            padding: 36px 28px;
-            gap: 28px;
+            padding: 18px 20px;
+            gap: 0;
         }
 
-        .left-stats {
-            gap: 8px;
+        .left-hero {
+            display: none;
         }
 
         .login-right {
-            padding: 40px 28px;
+            padding: 24px 20px;
         }
 
         .right-heading {
-            font-size: 22px;
+            font-size: 21px;
+        }
+
+        .right-sub {
+            margin: 0 0 18px;
         }
     }
 
     @media (max-width: 400px) {
         .login-right {
-            padding: 32px 20px;
+            padding: 20px 16px;
         }
     }
 </style>

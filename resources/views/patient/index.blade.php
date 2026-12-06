@@ -2034,6 +2034,7 @@ a {
         border: none;
     }
     .kn-hero-slide {
+        padding-top: 34px !important;
         padding-bottom: 84px !important;
     }
     .kn-hero-controls-bar {

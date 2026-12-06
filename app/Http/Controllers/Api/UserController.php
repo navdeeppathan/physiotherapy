@@ -319,12 +319,11 @@ class UserController extends BaseApiController
                 ], 200);
             }
 
-            // ✅ Generate OTP: Static 123456 for chauhanronak40@gmail.com only, random for all others
+            // ✅ Generate OTP: Static 123456 for chauhanronak40@gmail.com only, random for all others (123456 fallback only if email fails)
             if ($inputEmail === 'chauhanronak40@gmail.com') {
                 $otp = 123456;
             } else {
-                $otp = 123456;
-                // $otp = rand(100000, 999999);
+                $otp = random_int(100000, 999999);
             }
 
             $user->otp = $otp;

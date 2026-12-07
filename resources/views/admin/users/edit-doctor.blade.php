@@ -491,8 +491,16 @@
                     </div>
 
                     <div class="form-group">
-                        <label class="form-label">Bio</label>
-                        <textarea name="bio" class="form-control" rows="4">{{ old('bio', $doctor->profile->bio ?? '') }}</textarea>
+                        <label class="form-label">Service / Expertise</label>
+                        <input type="text" name="service" class="form-control"
+                            value="{{ old('service', $doctor->profile->service ?? '') }}"
+                            placeholder="e.g. Home Physiotherapy, Clinic Visit, Online Rehab">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Bio (About Doctor)</label>
+                        <textarea name="bio" class="form-control" rows="4"
+                            placeholder="{{ $doctor->name }} is a dedicated physiotherapist specializing in physical rehabilitation, mobility restoration, and personalized home visit care...">{{ old('bio', $doctor->profile->bio ?? '') }}</textarea>
                     </div>
 
                 </div>

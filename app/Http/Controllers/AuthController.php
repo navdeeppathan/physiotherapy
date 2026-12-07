@@ -128,10 +128,17 @@ class AuthController extends Controller
         }
         $adminFeeType = $request->input('admin_fee_type', 'fixed');
 
+        if (!\Illuminate\Support\Facades\Schema::hasColumn('doctor_profiles', 'service')) {
+            \Illuminate\Support\Facades\Schema::table('doctor_profiles', function ($table) {
+                $table->string('service')->nullable()->after('specialization');
+            });
+        }
+
         $doctor->profile()->create([
             'specialization'         => $request->has('specializations')
                 ? implode(',', array_filter((array) $request->input('specializations')))
                 : $request->specialization,
+            'service'                => $request->service,
             'qualification'          => $request->qualification ?? '',
             'experience_years'       => $request->experience_years,
             'consultation_fee'       => $doctorFee,
@@ -254,12 +261,19 @@ class AuthController extends Controller
         }
         $adminFeeType = $request->input('admin_fee_type', ($doctor->fee->admin_fee_type ?? 'fixed'));
 
+        if (!\Illuminate\Support\Facades\Schema::hasColumn('doctor_profiles', 'service')) {
+            \Illuminate\Support\Facades\Schema::table('doctor_profiles', function ($table) {
+                $table->string('service')->nullable()->after('specialization');
+            });
+        }
+
         $doctor->profile()->updateOrCreate(
             ['user_id'=>$doctor->id],
             [
                 'specialization'         => $request->has('specializations')
                 ? implode(',', array_filter((array) $request->input('specializations')))
                 : $request->specialization,
+                'service'                => $request->service,
                 'qualification'          => $request->qualification ?? '',
                 'experience_years'       => $request->experience_years,
                 'consultation_fee'       => $doctorFee,

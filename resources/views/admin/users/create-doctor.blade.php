@@ -433,6 +433,12 @@
                     </div>
 
                     <div class="form-group">
+                        <label class="form-label">Service / Expertise</label>
+                        <input type="text" name="service" class="form-control" placeholder="e.g. Home Physiotherapy, Clinic Visit, Online Rehab"
+                            value="{{ old('service') }}">
+                    </div>
+
+                    <div class="form-group">
                         <label class="form-label">Biography / About</label>
                         <textarea name="bio" class="form-control" placeholder="Professional bio and experience overview…">{{ old('bio') }}</textarea>
                     </div>

@@ -11,6 +11,7 @@ class DoctorProfile extends Model
     protected $fillable = [
         'user_id',
         'specialization',
+        'service',
         'experience_years',
         'consultation_fee',
         'clinic_address',

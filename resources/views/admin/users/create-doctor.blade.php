@@ -440,8 +440,12 @@
                         </div>
                         <div class="form-group">
                             <label class="form-label">Badge</label>
-                            <input type="text" name="badge" class="form-control" placeholder="e.g. Trusted, Verified, Top Rated"
-                                value="{{ old('badge', 'Trusted') }}">
+                            <select name="badge" class="form-control">
+                                @foreach(['Trusted', 'Verified', 'Top Rated', 'Expert', 'Featured', 'Recommended'] as $bOpt)
+                                    <option value="{{ $bOpt }}" {{ old('badge', 'Trusted') === $bOpt ? 'selected' : '' }}>{{ $bOpt }}</option>
+                                @endforeach
+                                <option value="" {{ old('badge') === '' ? 'selected' : '' }}>None</option>
+                            </select>
                         </div>
                     </div>
 

@@ -499,9 +499,13 @@
                         </div>
                         <div class="form-group">
                             <label class="form-label">Badge</label>
-                            <input type="text" name="badge" class="form-control"
-                                value="{{ old('badge', $doctor->profile->badge ?? 'Trusted') }}"
-                                placeholder="e.g. Trusted, Verified, Top Rated">
+                            @php $currentBadge = old('badge', $doctor->profile->badge ?? 'Trusted'); @endphp
+                            <select name="badge" class="form-control">
+                                @foreach(['Trusted', 'Verified', 'Top Rated', 'Expert', 'Featured', 'Recommended'] as $bOpt)
+                                    <option value="{{ $bOpt }}" {{ $currentBadge === $bOpt ? 'selected' : '' }}>{{ $bOpt }}</option>
+                                @endforeach
+                                <option value="" {{ $currentBadge === '' ? 'selected' : '' }}>None</option>
+                            </select>
                         </div>
                     </div>
 

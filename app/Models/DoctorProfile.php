@@ -12,6 +12,7 @@ class DoctorProfile extends Model
         'user_id',
         'specialization',
         'service',
+        'badge',
         'experience_years',
         'consultation_fee',
         'clinic_address',

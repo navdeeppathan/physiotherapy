@@ -490,11 +490,19 @@
                             placeholder="e.g. 10+ years in sports rehab, published researcher">
                     </div>
 
-                    <div class="form-group">
-                        <label class="form-label">Service / Expertise</label>
-                        <input type="text" name="service" class="form-control"
-                            value="{{ old('service', $doctor->profile->service ?? '') }}"
-                            placeholder="e.g. Home Physiotherapy, Clinic Visit, Online Rehab">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Service / Expertise</label>
+                            <input type="text" name="service" class="form-control"
+                                value="{{ old('service', $doctor->profile->service ?? '') }}"
+                                placeholder="e.g. Home Physiotherapy, Clinic Visit">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Badge</label>
+                            <input type="text" name="badge" class="form-control"
+                                value="{{ old('badge', $doctor->profile->badge ?? 'Trusted') }}"
+                                placeholder="e.g. Trusted, Verified, Top Rated">
+                        </div>
                     </div>
 
                     <div class="form-group">

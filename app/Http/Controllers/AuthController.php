@@ -133,12 +133,18 @@ class AuthController extends Controller
                 $table->string('service')->nullable()->after('specialization');
             });
         }
+        if (!\Illuminate\Support\Facades\Schema::hasColumn('doctor_profiles', 'badge')) {
+            \Illuminate\Support\Facades\Schema::table('doctor_profiles', function ($table) {
+                $table->string('badge')->nullable()->default('Trusted')->after('service');
+            });
+        }
 
         $doctor->profile()->create([
             'specialization'         => $request->has('specializations')
                 ? implode(',', array_filter((array) $request->input('specializations')))
                 : $request->specialization,
             'service'                => $request->service,
+            'badge'                  => $request->badge ?: 'Trusted',
             'qualification'          => $request->qualification ?? '',
             'experience_years'       => $request->experience_years,
             'consultation_fee'       => $doctorFee,
@@ -266,6 +272,11 @@ class AuthController extends Controller
                 $table->string('service')->nullable()->after('specialization');
             });
         }
+        if (!\Illuminate\Support\Facades\Schema::hasColumn('doctor_profiles', 'badge')) {
+            \Illuminate\Support\Facades\Schema::table('doctor_profiles', function ($table) {
+                $table->string('badge')->nullable()->default('Trusted')->after('service');
+            });
+        }
 
         $doctor->profile()->updateOrCreate(
             ['user_id'=>$doctor->id],
@@ -274,6 +285,7 @@ class AuthController extends Controller
                 ? implode(',', array_filter((array) $request->input('specializations')))
                 : $request->specialization,
                 'service'                => $request->service,
+                'badge'                  => $request->badge ?: 'Trusted',
                 'qualification'          => $request->qualification ?? '',
                 'experience_years'       => $request->experience_years,
                 'consultation_fee'       => $doctorFee,

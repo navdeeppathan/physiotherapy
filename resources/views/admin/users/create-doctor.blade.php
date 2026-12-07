@@ -432,10 +432,17 @@
                         </div>
                     </div>
 
-                    <div class="form-group">
-                        <label class="form-label">Service / Expertise</label>
-                        <input type="text" name="service" class="form-control" placeholder="e.g. Home Physiotherapy, Clinic Visit, Online Rehab"
-                            value="{{ old('service') }}">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Service / Expertise</label>
+                            <input type="text" name="service" class="form-control" placeholder="e.g. Home Physiotherapy, Clinic Visit"
+                                value="{{ old('service') }}">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Badge</label>
+                            <input type="text" name="badge" class="form-control" placeholder="e.g. Trusted, Verified, Top Rated"
+                                value="{{ old('badge', 'Trusted') }}">
+                        </div>
                     </div>
 
                     <div class="form-group">

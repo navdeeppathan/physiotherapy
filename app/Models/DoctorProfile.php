@@ -68,4 +68,27 @@ class DoctorProfile extends Model
     {
         return $this->belongsTo(Specializations::class, 'specialization', 'id');
     }
+
+    public function getSpecializationNamesAttribute(): array
+    {
+        $raw = trim((string) ($this->specialization ?? ''));
+        if ($raw === '') {
+            return [];
+        }
+        $parts = array_values(array_filter(array_map('trim', explode(',', $raw)), 'strlen'));
+        $numericIds = array_values(array_filter($parts, 'is_numeric'));
+        if (empty($numericIds)) {
+            return $parts;
+        }
+        $map = Specializations::whereIn('id', $numericIds)->pluck('name', 'id');
+        $names = [];
+        foreach ($numericIds as $id) {
+            if (isset($map[(int) $id])) {
+                $names[] = $map[(int) $id];
+            } elseif (isset($map[$id])) {
+                $names[] = $map[$id];
+            }
+        }
+        return $names;
+    }
 }

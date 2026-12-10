@@ -459,6 +459,12 @@
 
 
 
+@php
+    $specNames = $doctor->profile ? $doctor->profile->specialization_names : [];
+    $serviceList = array_values(array_filter(array_map('trim', explode(',', (string) ($doctor->profile->service ?? ''))), 'strlen'));
+    $doctorBadge = trim((string) ($doctor->profile->badge ?? ''));
+@endphp
+
 <div class="doctor-wrap">
 
     <!-- ── PAGE HEADER ── -->
@@ -476,6 +482,9 @@
         </div>
 
         <div class="d-flex align-items-center gap-2">
+            <a href="{{ route('admin.doctors.edit', $doctor->id) }}" class="header-badge" style="background:#EFF6FF; border:1px solid #BFDBFE; color:#1D4ED8; text-decoration:none; font-weight:700;">
+                ✏️ Edit Doctor
+            </a>
             <a href="{{ route('admin.doctors.slots', $doctor->id) }}" class="header-badge" style="background:#F5F3FF; border:1px solid #DDD6FE; color:#7C3AED; text-decoration:none; font-weight:700;">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line>
@@ -521,8 +530,7 @@
 
                     <div class="profile-name">{{ $doctor->name }}</div>
                     <div class="profile-spec">
-                        {{ optional($doctor->profile?->specializationdata)->name ?? 'General Practitioner' }}
-                       
+                        {{ !empty($specNames) ? implode(', ', $specNames) : 'General Practitioner' }}
                     </div>
 
                     <div class="profile-badges">
@@ -530,6 +538,11 @@
                         <span class="status-badge {{ $doctor->status ?? 'inactive' }}">
                             {{ ucfirst($doctor->status ?? 'Inactive') }}
                         </span>
+                        @if($doctorBadge !== '')
+                            <span class="role-badge" style="background:#FFFBEB; color:#B45309; border:1px solid #FDE68A;">
+                                ★ {{ $doctorBadge }}
+                            </span>
+                        @endif
                     </div>
 
                     <hr class="profile-divider">
@@ -674,8 +687,29 @@
                     <div class="kv-grid">
 
                         <div class="kv-item">
-                            <div class="kv-label">Specialization</div>
-                            <div class="kv-value">{{ optional($doctor->profile?->specializationdata)->name ?? 'General Practitioner' }}</div>
+                            <div class="kv-label">Specializations</div>
+                            <div class="kv-value">
+                                @if(!empty($specNames))
+                                    <div class="avail-days">
+                                        @foreach($specNames as $sp)
+                                            <span class="day-pill">{{ $sp }}</span>
+                                        @endforeach
+                                    </div>
+                                @else
+                                    General Practitioner
+                                @endif
+                            </div>
+                        </div>
+
+                        <div class="kv-item">
+                            <div class="kv-label">Badge</div>
+                            <div class="kv-value">
+                                @if($doctorBadge !== '')
+                                    <span class="role-badge" style="background:#FFFBEB; color:#B45309; border:1px solid #FDE68A;">★ {{ $doctorBadge }}</span>
+                                @else
+                                    —
+                                @endif
+                            </div>
                         </div>
 
                         <div class="kv-item">
@@ -690,17 +724,6 @@
                             </div>
                         </div>
 
-                        {{-- <div class="kv-item">
-                            <div class="kv-label">City / State</div>
-                            <div class="kv-value">
-                                @php
-                                    $city  = $doctor->profile->city  ?? $doctor->city  ?? null;
-                                    $state = $doctor->profile->state ?? $doctor->state ?? null;
-                                @endphp
-                                {{ $city && $state ? $city.', '.$state : ($city ?? $state ?? '—') }}
-                            </div>
-                        </div> --}}
-
                         <div class="kv-item">
                             <div class="kv-label">Pincode</div>
                             <div class="kv-value">{{ $doctor->profile->pincode ?? $doctor->pincode ?? '—' }}</div>
@@ -713,6 +736,19 @@
 
                     </div>
 
+                    <div style="margin-top:18px;">
+                        <div class="kv-label" style="margin-bottom:6px;">Services (Expertise &amp; Services)</div>
+                        @if(!empty($serviceList))
+                            <div class="avail-days">
+                                @foreach($serviceList as $srv)
+                                    <span class="visit-chip home" style="border-radius:20px; padding:4px 12px; font-size:12px;">{{ $srv }}</span>
+                                @endforeach
+                            </div>
+                        @else
+                            <div class="kv-value muted">—</div>
+                        @endif
+                    </div>
+
                     @if($doctor->profile?->highlights)
                         <div style="margin-top:18px;">
                             <div class="kv-label" style="margin-bottom:6px;">Highlights</div>
@@ -723,7 +759,6 @@
             </div>
 
             <!-- Bio -->
-            @if($doctor->profile && $doctor->profile->bio)
             <div class="card">
                 <div class="card-head">
                     <div class="card-head-title">
@@ -734,10 +769,13 @@
                     </div>
                 </div>
                 <div class="card-body">
-                    <p class="bio-text">{{ $doctor->profile->bio }}</p>
+                    @if($doctor->profile && $doctor->profile->bio)
+                        <p class="bio-text">{{ $doctor->profile->bio }}</p>
+                    @else
+                        <p class="bio-text" style="color:#94a3b8; font-style:italic; margin:0;">No custom bio added (App displays default physiotherapist bio).</p>
+                    @endif
                 </div>
             </div>
-            @endif
 
             <!-- Availability -->
             <div class="card">

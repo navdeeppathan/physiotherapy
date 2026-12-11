@@ -287,19 +287,19 @@
         <div class="col-md-4">
             <label class="inv-label">Practice / Clinic Name <span class="text-danger">*</span></label>
             <input type="text" name="practice_name"
-                   value="{{ old('practice_name', $isEdit ? $invoice->practice_name : 'Book My Rehab') }}"
+                   value="{{ old('practice_name', $isEdit ? $invoice->practice_name : 'PIISYNC HEALTHCARE PVT LTD') }}"
                    class="form-control inv-input" required>
         </div>
         <div class="col-md-4">
             <label class="inv-label">Practice Contact</label>
             <input type="text" name="practice_contact"
-                   value="{{ old('practice_contact', $isEdit ? $invoice->practice_contact : '8669988868') }}"
+                   value="{{ old('practice_contact', $isEdit ? $invoice->practice_contact : '8855088426') }}"
                    class="form-control inv-input">
         </div>
         <div class="col-md-4">
             <label class="inv-label">Practice Email</label>
             <input type="text" name="practice_email"
-                   value="{{ old('practice_email', $isEdit ? $invoice->practice_email : 'staff@gmail.com') }}"
+                   value="{{ old('practice_email', $isEdit ? $invoice->practice_email : 'contact@physiopii.in') }}"
                    class="form-control inv-input">
         </div>
         <div class="col-md-4">
@@ -317,7 +317,7 @@
         <div class="col-md-4">
             <label class="inv-label">Authorized Signatory Label</label>
             <input type="text" name="signatory_label"
-                   value="{{ old('signatory_label', $isEdit ? $invoice->signatory_label : 'Book My Rehab / Stamp') }}"
+                   value="{{ old('signatory_label', $isEdit ? $invoice->signatory_label : 'PIISYNC HEALTHCARE PVT LTD / Stamp') }}"
                    class="form-control inv-input">
         </div>
         <div class="col-12">

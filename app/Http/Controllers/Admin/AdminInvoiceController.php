@@ -87,7 +87,7 @@ class AdminInvoiceController extends Controller
                 'subtotal'                => $totals['subtotal'],
                 'discount'                => $totals['discount'],
                 'net_amount'              => $totals['net_amount'],
-                'signatory_label'         => $validated['signatory_label'] ?? 'Book My Rehab / Stamp',
+                'signatory_label'         => $validated['signatory_label'] ?? 'PIISYNC HEALTHCARE PVT LTD / Stamp',
                 'signature_image'         => $signaturePath,
                 'stamp_image'             => $stampPath,
                 'notes'                   => $validated['notes'] ?? null,
@@ -163,7 +163,7 @@ class AdminInvoiceController extends Controller
                 'subtotal'                => $totals['subtotal'],
                 'discount'                => $totals['discount'],
                 'net_amount'              => $totals['net_amount'],
-                'signatory_label'         => $validated['signatory_label'] ?? 'Book My Rehab / Stamp',
+                'signatory_label'         => $validated['signatory_label'] ?? 'PIISYNC HEALTHCARE PVT LTD / Stamp',
                 'signature_image'         => $signaturePath,
                 'stamp_image'             => $stampPath,
                 'notes'                   => $validated['notes'] ?? null,
@@ -371,7 +371,7 @@ class AdminInvoiceController extends Controller
 
     private function getLogoBase64(): ?string
     {
-        foreach (['logos.png', 'logo.png', 'assets/img/logo.png'] as $rel) {
+        foreach (['logo.png', 'logo-sm.png', 'assets/img/logo.png'] as $rel) {
             $path = public_path($rel);
             if (file_exists($path)) {
                 $mime = mime_content_type($path) ?: 'image/png';
@@ -391,7 +391,7 @@ class AdminInvoiceController extends Controller
                 $table->enum('billed_for_type', ['patient', 'doctor', 'hospital'])->default('patient');
                 $table->unsignedBigInteger('doctor_id')->nullable();
                 $table->string('hospital_or_clinic_name')->nullable();
-                $table->string('practice_name')->default('Book My Rehab');
+                $table->string('practice_name')->default('PIISYNC HEALTHCARE PVT LTD');
                 $table->text('practice_address')->nullable();
                 $table->string('practice_contact')->nullable();
                 $table->string('practice_email')->nullable();
@@ -406,7 +406,7 @@ class AdminInvoiceController extends Controller
                 $table->decimal('subtotal', 12, 2)->default(0);
                 $table->decimal('discount', 12, 2)->default(0);
                 $table->decimal('net_amount', 12, 2)->default(0);
-                $table->string('signatory_label')->default('Book My Rehab / Stamp');
+                $table->string('signatory_label')->default('PIISYNC HEALTHCARE PVT LTD / Stamp');
                 $table->string('signature_image')->nullable();
                 $table->string('stamp_image')->nullable();
                 $table->text('notes')->nullable();

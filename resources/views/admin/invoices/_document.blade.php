@@ -2,7 +2,7 @@
     $isPdf = $isPdf ?? false;
     $logoSrc = $logoBase64 ?? null;
     if (!$logoSrc) {
-        foreach (['logos.png', 'logo.png', 'assets/img/logo.png'] as $rel) {
+        foreach (['logo.png', 'logo-sm.png', 'assets/img/logo.png'] as $rel) {
             if (file_exists(public_path($rel))) {
                 $logoSrc = asset($rel);
                 break;
@@ -11,12 +11,18 @@
     }
     $billDateFormatted = $invoice->bill_date ? $invoice->bill_date->format('d-m-Y') : date('d-m-Y');
     $headerGstrn = $invoice->header_gstrn ?: '27AAQCM4347PIZL';
-    $practiceName = $invoice->practice_name ?: 'Book My Rehab';
+    $rawPracticeName = trim((string) ($invoice->practice_name ?? ''));
+    $practiceName = ($rawPracticeName === '' || strcasecmp($rawPracticeName, 'Book My Rehab') === 0)
+        ? 'PIISYNC HEALTHCARE PVT LTD'
+        : $rawPracticeName;
     $practiceAddress = $invoice->practice_address ?: 'The Midtown, 1St Floor Plot 10/11/12/13, Virar - Nallasopara Link Rd, Sriprastha, Nalasopara West, Palghar, Nala Sopara, Nalasopara-Virar, Maharastra, India';
-    $practiceContact = $invoice->practice_contact ?: '8669988868';
-    $practiceEmail = $invoice->practice_email ?: 'staff@gmail.com';
+    $practiceContact = $invoice->practice_contact ?: '8855088426';
+    $practiceEmail = $invoice->practice_email ?: 'contact@physiopii.in';
     $practiceGstin = $invoice->practice_gstin ?: 'Not applicable / Unregistered — exempt supplies only';
-    $signatoryLabel = $invoice->signatory_label ?: 'Book My Rehab / Stamp';
+    $rawSignatory = trim((string) ($invoice->signatory_label ?? ''));
+    $signatoryLabel = ($rawSignatory === '' || strcasecmp($rawSignatory, 'Book My Rehab / Stamp') === 0)
+        ? 'PIISYNC HEALTHCARE PVT LTD / Stamp'
+        : $rawSignatory;
 @endphp
 
 <div class="bos-sheet" style="font-family: 'DejaVu Sans', Arial, Helvetica, sans-serif; color: #111827; background: #ffffff; font-size: 11px; line-height: 1.4;">
@@ -35,21 +41,21 @@
                     <tr>
                         @if($logoSrc)
                             <td style="padding-right: 10px; vertical-align: middle;">
-                                <img src="{{ $logoSrc }}" alt="Logo" style="height: 46px; width: auto; display: block;">
+                                <img src="{{ $logoSrc }}" alt="PhysioPii Logo" style="height: 46px; width: auto; display: block;">
                             </td>
                         @endif
                         <td style="vertical-align: middle;">
-                            <div style="font-size: 20px; font-weight: 800; color: #111827; letter-spacing: 1px; line-height: 1.1;">
-                                BOOKMYREHAB
+                            <div style="font-size: 20px; font-weight: 800; color: #111827; letter-spacing: 0.5px; line-height: 1.1;">
+                                PhysioPii
                             </div>
-                            <div style="font-size: 8.5px; color: #0E7490; letter-spacing: 1.4px; font-weight: 600; margin-top: 2px; text-align: center;">
-                                - "EVERY STEP ADDS HOPE"
+                            <div style="font-size: 8.5px; color: #0E7490; letter-spacing: 1.2px; font-weight: 600; margin-top: 2px;">
+                                MOVE BETTER. LIVE BETTER.
                             </div>
                         </td>
                     </tr>
                 </table>
-                <div style="font-size: 11.5px; font-weight: 700; color: #1E3A8A; margin-top: 3px;">
-                    Advance Physiotherapy and Rehabilitation Centre
+                <div style="font-size: 11px; font-weight: 700; color: #1E3A8A; margin-top: 3px;">
+                    PIISYNC HEALTHCARE PVT LTD
                 </div>
             </td>
             <td style="background-color: #F59E0B; height: 34px; vertical-align: middle; padding: 0;">&nbsp;</td>
@@ -59,7 +65,7 @@
     {{-- Clinic Location Line --}}
     <div style="text-align: center; font-size: 10px; color: #374151; padding: 4px 18px 8px; border-bottom: 3px solid #F59E0B;">
         <span style="color: #D97706; font-weight: 700;">&#9679;</span>
-        <strong>BookMyRehab,</strong> The Midtown, 1st Floor plot 10/11/12/13, Virar - Nallasopara Link Rd,<br>
+        <strong>PIISYNC HEALTHCARE PVT LTD (PhysioPii),</strong> The Midtown, 1st Floor plot 10/11/12/13, Virar - Nallasopara Link Rd,<br>
         Sriprastha, Nalasopara West, Palghar, Maharashtra 401203
     </div>
 
@@ -219,7 +225,7 @@
             <div style="font-size: 10.5px; font-weight: 700; color: #111827; margin-top: 2px;">{{ $signatoryLabel }}</div>
         </div>
         <div style="font-size: 9.5px; color: #374151; margin-top: 3px;">
-            Powered by bookmyrehab.com
+            Powered by physiopii.in
         </div>
     </div>
 
@@ -227,10 +233,10 @@
     <table style="width: 100%; border-collapse: collapse; background-color: #0D679B; color: #FFFFFF; margin-top: 8px;">
         <tr>
             <td style="width: 44%; padding: 12px 12px; vertical-align: middle; font-size: 9.5px; line-height: 1.45;">
-                <div style="font-weight: 700; font-size: 10px; margin-bottom: 3px;">MEDSETU TECH PRIVATE LIMITED</div>
+                <div style="font-weight: 700; font-size: 10px; margin-bottom: 3px;">PIISYNC HEALTHCARE PVT LTD</div>
                 <div>B/302, Gokul Park Building, Opposite D-Mart,</div>
                 <div>Vrindavan Township, Thane, Maharashtra, India - 401303</div>
-                <div style="margin-top: 2px;">CIN - U72900PN2022PTC216879</div>
+                <div style="margin-top: 2px;">Brand: PhysioPii</div>
             </td>
             <td style="width: 39%; padding: 12px 10px; vertical-align: middle; font-size: 9px; line-height: 1.4;">
                 <div style="font-weight: 700; font-size: 9.5px; margin-bottom: 3px;">Terms &amp; Conditions:</div>
@@ -261,9 +267,9 @@
     <table style="width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 9.5px; color: #374151;">
         <tr>
             <td style="text-align: center; padding: 4px 0;">
-                <span style="margin: 0 12px;">&#9993; contact@bookmyrehab.com</span>
-                <span style="margin: 0 12px;">&#9742; +91 866 9988 868</span>
-                <span style="margin: 0 12px;">&#127760; bookmyrehab.com</span>
+                <span style="margin: 0 12px;">&#9993; contact@physiopii.in</span>
+                <span style="margin: 0 12px;">&#9742; +91 88550 88426</span>
+                <span style="margin: 0 12px;">&#127760; physiopii.in</span>
             </td>
         </tr>
     </table>

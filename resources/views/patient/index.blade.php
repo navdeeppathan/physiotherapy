@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'PhysioPii — Expert Physiotherapy Care at Home & In-Clinic')
-@section('meta_description', 'Book certified & experienced physiotherapists for home visits and clinic appointments across India. Personalized care for Back Pain, Knee Rehab, Sports Injuries, and Neurological Recovery.')
+@section('meta_description', 'Book verified physiotherapists for home visits and clinic appointments across India. Personalized care for pain relief, rehab, and recovery.')
 @section('meta_keywords', 'physiotherapy at home near me, home visit physiotherapist, best physiotherapist near me, female physiotherapist for home visit, physiotherapy consultation cost, online physiotherapy consultation India, back pain physiotherapy treatment, knee pain physiotherapy near me, stroke rehabilitation at home, cervical spondylosis physiotherapy, sports injury rehab near me, post surgery physio, geriatric physiotherapy at home, best physio in India')
 @section('canonical', url('/'))
 @section('og_type', 'website')
@@ -1332,7 +1332,7 @@ a {
     font-size: 26px;
     color: var(--gold-star);
 }
-.kn-split-badge-card h6 {
+.kn-split-badge-card .kn-split-badge-title {
     font-size: 15px;
     font-weight: 800;
     color: var(--text-primary);
@@ -1527,7 +1527,7 @@ a {
     object-fit: cover;
     background: #e2e8f0;
 }
-.kn-reviewer-info h6 {
+.kn-reviewer-info h3 {
     font-size: 14.5px;
     font-weight: 800;
     color: var(--text-primary);
@@ -1572,7 +1572,7 @@ a {
     font-size: 18px;
     margin-bottom: 16px;
 }
-.kn-support-box h5 {
+.kn-support-box h3 {
     font-size: 17px;
     font-weight: 800;
     color: var(--text-primary);
@@ -1811,7 +1811,7 @@ a {
     max-width: 320px;
 }
 
-.kn-footer-col h6 {
+.kn-footer-col h3 {
     font-size: 15px;
     font-weight: 800;
     color: #ffffff;
@@ -2105,7 +2105,7 @@ a {
                 
                 {{-- Brand Logo --}}
                 <a href="{{ route('home') }}" class="kn-brand-link" aria-label="PhysioPii Home">
-                    <img src="{{ asset('logo.png') }}" alt="PhysioPii - Move Better. Live Better." class="kn-brand-logo-img">
+                    <img src="{{ asset('logo-sm.png') }}" alt="PhysioPii - Move Better. Live Better." width="141" height="48" class="kn-brand-logo-img">
                 </a>
 
                 {{-- Desktop Nav Links --}}
@@ -2186,7 +2186,7 @@ a {
                     <div class="kn-hero-slide {{ $index === 0 ? 'active' : '' }}" data-slide-index="{{ $index }}">
                         {{-- Full-width Background Image & Gradient Layer --}}
                         <div class="kn-hero-bg-layer">
-                            <img src="{{ $banner->image_url }}" alt="{{ $banner->title ?: 'PhysioPii Healthcare Banner' }}" class="kn-hero-bg-img">
+                            <img src="{{ $banner->image_url }}" alt="{{ $banner->title ?: 'PhysioPii Healthcare Banner' }}" width="800" height="533" class="kn-hero-bg-img">
                             <div class="kn-hero-bg-overlay"></div>
                         </div>
 
@@ -2204,9 +2204,15 @@ a {
                                 @endif
 
                                 @if(!empty($banner->title))
-                                    <h1 class="kn-hero-heading">
-                                        {{ $banner->title }}
-                                    </h1>
+                                    @if($index === 0)
+                                        <h1 class="kn-hero-heading">
+                                            {{ $banner->title }}
+                                        </h1>
+                                    @else
+                                        <h2 class="kn-hero-heading">
+                                            {{ $banner->title }}
+                                        </h2>
+                                    @endif
                                 @endif
 
                                 @if(!empty($banner->description))
@@ -2238,7 +2244,7 @@ a {
                 {{-- Slide 1 --}}
                 <div class="kn-hero-slide active" data-slide-index="0">
                     <div class="kn-hero-bg-layer">
-                        <img src="{{ asset('assets/img/hero/hero-1.jpg') }}" alt="Physiotherapist guiding patient arm recovery" class="kn-hero-bg-img">
+                        <img src="{{ asset('assets/img/hero/hero-1.jpg') }}" alt="Physiotherapist guiding patient arm recovery" width="800" height="533" class="kn-hero-bg-img">
                         <div class="kn-hero-bg-overlay"></div>
                     </div>
                     <div class="kn-hero-inner-container">
@@ -2271,7 +2277,7 @@ a {
                 {{-- Slide 2 --}}
                 <div class="kn-hero-slide" data-slide-index="1">
                     <div class="kn-hero-bg-layer">
-                        <img src="{{ asset('assets/img/hero/hero-2.jpg') }}" alt="Athletic rehabilitation resistance training" class="kn-hero-bg-img">
+                        <img src="{{ asset('assets/img/hero/hero-2.jpg') }}" alt="Athletic rehabilitation resistance training" width="800" height="533" class="kn-hero-bg-img">
                         <div class="kn-hero-bg-overlay"></div>
                     </div>
                     <div class="kn-hero-inner-container">
@@ -2304,7 +2310,7 @@ a {
                 {{-- Slide 3 --}}
                 <div class="kn-hero-slide" data-slide-index="2">
                     <div class="kn-hero-bg-layer">
-                        <img src="{{ asset('assets/img/hero/hero-3.jpg') }}" alt="Home virtual video physiotherapy session" class="kn-hero-bg-img">
+                        <img src="{{ asset('assets/img/hero/hero-3.jpg') }}" alt="Home virtual video physiotherapy session" width="800" height="593" class="kn-hero-bg-img">
                         <div class="kn-hero-bg-overlay"></div>
                     </div>
                     <div class="kn-hero-inner-container">
@@ -2554,6 +2560,8 @@ a {
                                 @if(!empty($spec->icon))
                                     <img src="{{ asset('images/specializations/' . $spec->icon) }}"
                                          alt="{{ $spec->name }}"
+                                         width="28"
+                                         height="28"
                                          class="kn-spec-uploaded-icon"
                                          onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
                                     <i class="{{ $iconClass }}" style="display: none;"></i>
@@ -2719,7 +2727,7 @@ a {
                              data-location="{{ strtolower($locText) }}"
                              data-tags="{{ strtolower($specName . ' ' . $qual) }}">
                             <div class="kn-doctor-media">
-                                <img src="{{ $docImg }}" alt="{{ $docName }}" loading="lazy" onerror="this.src='{{ $defaultDoctorProfiles[$idx % 3]['img'] }}';">
+                                <img src="{{ $docImg }}" alt="{{ $docName }}" width="630" height="420" loading="lazy" onerror="this.src='{{ $defaultDoctorProfiles[$idx % 3]['img'] }}';">
                                 <div class="kn-doctor-rating-badge">
                                     <i class="fa-solid fa-star"></i> 4.9 ({{ 45 + ($doc->id * 7) }} reviews)
                                 </div>
@@ -2772,7 +2780,7 @@ a {
                              data-location="{{ strtolower($docDef['location'] ?? '') }}"
                              data-tags="{{ strtolower(implode(' ', $docDef['tags'] ?? [])) }}">
                             <div class="kn-doctor-media">
-                                <img src="{{ $docDef['img'] }}" alt="{{ $docDef['name'] }}" loading="lazy">
+                                <img src="{{ $docDef['img'] }}" alt="{{ $docDef['name'] }}" width="630" height="420" loading="lazy">
                                 <div class="kn-doctor-rating-badge">
                                     <i class="fa-solid fa-star"></i> {{ $docDef['rating'] }} ({{ $docDef['reviews'] }} reviews)
                                 </div>
@@ -2826,7 +2834,7 @@ a {
                              data-location="{{ strtolower($docDef['location'] ?? '') }}"
                              data-tags="{{ strtolower(implode(' ', $docDef['tags'] ?? [])) }}">
                             <div class="kn-doctor-media">
-                                <img src="{{ $docDef['img'] }}" alt="{{ $docDef['name'] }}" loading="lazy">
+                                <img src="{{ $docDef['img'] }}" alt="{{ $docDef['name'] }}" width="630" height="420" loading="lazy">
                                 <div class="kn-doctor-rating-badge">
                                     <i class="fa-solid fa-star"></i> {{ $docDef['rating'] }} ({{ $docDef['reviews'] }} reviews)
                                 </div>
@@ -3057,12 +3065,12 @@ a {
                 {{-- Left Image with Badge --}}
                 <div class="kn-split-visual">
                     <div class="kn-split-img-box">
-                        <img src="{{ asset('assets/img/hero/split-feature.jpg') }}" alt="Physiotherapist consulting with patient" loading="lazy">
+                        <img src="{{ asset('assets/img/hero/split-feature.jpg') }}" alt="Physiotherapist consulting with patient" width="800" height="535" loading="lazy">
                     </div>
                     <div class="kn-split-badge-card">
                         <i class="fa-solid fa-award"></i>
                         <div>
-                            <h6>98% Patient Satisfaction</h6>
+                            <div class="kn-split-badge-title">98% Patient Satisfaction</div>
                             <p>Based on verified post-treatment reviews</p>
                         </div>
                     </div>
@@ -3124,7 +3132,7 @@ a {
                 </div>
 
                 <div class="kn-banner-img-box">
-                    <img src="{{ asset('assets/img/hero/practitioners.jpg') }}" alt="Team of verified physiotherapists" loading="lazy">
+                    <img src="{{ asset('assets/img/hero/practitioners.jpg') }}" alt="Team of verified physiotherapists" width="800" height="1000" loading="lazy">
                 </div>
             </div>
         </div>
@@ -3166,9 +3174,9 @@ a {
                         "After months of persistent lower back pain, my therapist identified the root cause in session one. Within 4 weeks, I was back to running 5k completely pain-free."
                     </p>
                     <div class="kn-reviewer-row">
-                        <img src="{{ asset('assets/img/patients/patient1.jpg') }}" alt="Marcus Thorne" class="kn-reviewer-avatar" loading="lazy">
+                        <img src="{{ asset('assets/img/patients/patient1.jpg') }}" alt="Marcus Thorne" width="44" height="44" class="kn-reviewer-avatar" loading="lazy">
                         <div class="kn-reviewer-info">
-                            <h6>Marcus Thorne</h6>
+                            <h3>Marcus Thorne</h3>
                             <p>Recovered from Lumbar Disc Herniation</p>
                         </div>
                     </div>
@@ -3187,9 +3195,9 @@ a {
                         "The convenience of home visits made all the difference for my post-knee surgery rehab. The exercises were clear and the progress tracking kept me motivated every day."
                     </p>
                     <div class="kn-reviewer-row">
-                        <img src="{{ asset('assets/img/patients/patient2.jpg') }}" alt="Eleanor Vance" class="kn-reviewer-avatar" loading="lazy">
+                        <img src="{{ asset('assets/img/patients/patient2.jpg') }}" alt="Eleanor Vance" width="44" height="44" class="kn-reviewer-avatar" loading="lazy">
                         <div class="kn-reviewer-info">
-                            <h6>Eleanor Vance</h6>
+                            <h3>Eleanor Vance</h3>
                             <p>Total Knee Replacement Rehab</p>
                         </div>
                     </div>
@@ -3208,9 +3216,9 @@ a {
                         "Booking was effortless and my therapist was exceptionally thorough. She explained every exercise and tailored everything to my busy work schedule."
                     </p>
                     <div class="kn-reviewer-row">
-                        <img src="{{ asset('assets/img/patients/patient3.jpg') }}" alt="David Chen" class="kn-reviewer-avatar" loading="lazy">
+                        <img src="{{ asset('assets/img/patients/patient3.jpg') }}" alt="David Chen" width="44" height="44" class="kn-reviewer-avatar" loading="lazy">
                         <div class="kn-reviewer-info">
-                            <h6>David Chen</h6>
+                            <h3>David Chen</h3>
                             <p>Shoulder Impingement Recovery</p>
                         </div>
                     </div>
@@ -3243,7 +3251,7 @@ a {
                         <div class="kn-support-box-icon">
                             <i class="fa-solid fa-headset"></i>
                         </div>
-                        <h5>Need help deciding?</h5>
+                        <h3>Need help deciding?</h3>
                         <p>Our clinical care coordinators can help match you with the right specialist for your situation.</p>
                         <a href="tel:+918855088426" class="kn-btn-secondary" style="background: #ffffff; width: 100%;">
                             Contact Care Team
@@ -3340,13 +3348,13 @@ a {
                 {{-- Article 1 --}}
                 <div class="kn-article-card">
                     <div class="kn-article-img">
-                        <img src="{{ asset('assets/img/features/feature-01.jpg') }}" alt="Desk Posture and Neck Pain" loading="lazy">
+                        <img src="{{ asset('assets/img/features/feature-01.jpg') }}" alt="Desk Posture and Neck Pain" width="600" height="600" loading="lazy">
                     </div>
                     <div class="kn-article-body">
                         <div class="kn-article-tag">Ergonomics · 4 min read</div>
-                        <h4 class="kn-article-title">Desk Posture and Neck Pain: 5 Simple Changes You Can Make Today</h4>
+                        <h3 class="kn-article-title">Desk Posture and Neck Pain: 5 Simple Changes You Can Make Today</h3>
                         <a href="#specialists" class="kn-article-link">
-                            Read more <i class="fa-solid fa-arrow-right" style="font-size: 11px;"></i>
+                            Read desk posture guide <i class="fa-solid fa-arrow-right" style="font-size: 11px;"></i>
                         </a>
                     </div>
                 </div>
@@ -3354,13 +3362,13 @@ a {
                 {{-- Article 2 --}}
                 <div class="kn-article-card">
                     <div class="kn-article-img">
-                        <img src="{{ asset('assets/img/features/feature-02.jpg') }}" alt="Runner stretching hamstring" loading="lazy">
+                        <img src="{{ asset('assets/img/features/feature-02.jpg') }}" alt="Runner stretching hamstring" width="600" height="600" loading="lazy">
                     </div>
                     <div class="kn-article-body">
                         <div class="kn-article-tag">Sports Rehab · 5 min read</div>
-                        <h4 class="kn-article-title">When to Ice vs. Heat: The Complete Injury Recovery Guide</h4>
+                        <h3 class="kn-article-title">When to Ice vs. Heat: The Complete Injury Recovery Guide</h3>
                         <a href="#specialists" class="kn-article-link">
-                            Read more <i class="fa-solid fa-arrow-right" style="font-size: 11px;"></i>
+                            Read injury recovery guide <i class="fa-solid fa-arrow-right" style="font-size: 11px;"></i>
                         </a>
                     </div>
                 </div>
@@ -3368,13 +3376,13 @@ a {
                 {{-- Article 3 --}}
                 <div class="kn-article-card">
                     <div class="kn-article-img">
-                        <img src="{{ asset('assets/img/features/feature-03.jpg') }}" alt="Physiotherapist assisting senior" loading="lazy">
+                        <img src="{{ asset('assets/img/features/feature-03.jpg') }}" alt="Physiotherapist assisting senior" width="600" height="600" loading="lazy">
                     </div>
                     <div class="kn-article-body">
                         <div class="kn-article-tag">Joint Health · 6 min read</div>
-                        <h4 class="kn-article-title">Managing Knee Osteoarthritis: Exercises That Actually Help</h4>
+                        <h3 class="kn-article-title">Managing Knee Osteoarthritis: Exercises That Actually Help</h3>
                         <a href="#specialists" class="kn-article-link">
-                            Read more <i class="fa-solid fa-arrow-right" style="font-size: 11px;"></i>
+                            Read knee pain guide <i class="fa-solid fa-arrow-right" style="font-size: 11px;"></i>
                         </a>
                     </div>
                 </div>
@@ -3382,13 +3390,13 @@ a {
                 {{-- Article 4 --}}
                 <div class="kn-article-card">
                     <div class="kn-article-img">
-                        <img src="{{ asset('assets/img/features/feature-04.jpg') }}" alt="Two people walking outside" loading="lazy">
+                        <img src="{{ asset('assets/img/features/feature-04.jpg') }}" alt="Two people walking outside" width="600" height="600" loading="lazy">
                     </div>
                     <div class="kn-article-body">
                         <div class="kn-article-tag">Recovery · 4 min read</div>
-                        <h4 class="kn-article-title">Walking for Spinal Health: Why Movement Is the Best Medicine</h4>
+                        <h3 class="kn-article-title">Walking for Spinal Health: Why Movement Is the Best Medicine</h3>
                         <a href="#specialists" class="kn-article-link">
-                            Read more <i class="fa-solid fa-arrow-right" style="font-size: 11px;"></i>
+                            Read spinal health guide <i class="fa-solid fa-arrow-right" style="font-size: 11px;"></i>
                         </a>
                     </div>
                 </div>
@@ -3436,7 +3444,7 @@ a {
                 <div>
                     <a href="{{ route('home') }}" style="display: inline-block; margin-bottom: 18px; text-decoration: none;" aria-label="PhysioPii Home">
                         <div style="background: #ffffff; padding: 6px 14px; border-radius: 10px; display: inline-flex; align-items: center; box-shadow: 0 2px 8px rgba(0,0,0,0.15);">
-                            <img src="{{ asset('logo.png') }}" alt="PhysioPii - Move Better. Live Better." style="height: 38px; width: auto; max-width: 165px; object-fit: contain; display: block;">
+                            <img src="{{ asset('logo-sm.png') }}" alt="PhysioPii - Move Better. Live Better." width="112" height="38" style="height: 38px; width: auto; max-width: 165px; object-fit: contain; display: block;">
                         </div>
                     </a>
                     <p class="kn-footer-desc">
@@ -3446,7 +3454,7 @@ a {
 
                 {{-- Col 2: Specialties --}}
                 <div class="kn-footer-col">
-                    <h6>Specialities</h6>
+                    <h3>Specialities</h3>
                     <ul class="kn-footer-links">
                         <li><a href="#specialists" onclick="filterByCondition('Back Pain', null, this); return false;">Back Pain</a></li>
                         <li><a href="#specialists" onclick="filterByCondition('Knee', null, this); return false;">Knee Rehab</a></li>
@@ -3459,7 +3467,7 @@ a {
 
                 {{-- Col 3: Company --}}
                 <div class="kn-footer-col">
-                    <h6>Company</h6>
+                    <h3>Company</h3>
                     <ul class="kn-footer-links">
                         <li><a href="#about">About Us</a></li>
                         <li><a href="#how-it-works">How It Works</a></li>
@@ -3471,7 +3479,7 @@ a {
 
                 {{-- Col 4: Patients --}}
                 <div class="kn-footer-col">
-                    <h6>Patients</h6>
+                    <h3>Patients</h3>
                     <ul class="kn-footer-links">
                         <li><a href="#search-bar">Book Appointment</a></li>
                         <li><a href="#search-bar">Home Visits</a></li>
@@ -3483,7 +3491,7 @@ a {
 
                 {{-- Col 5: Contact --}}
                 <div class="kn-footer-col">
-                    <h6>Contact</h6>
+                    <h3>Contact</h3>
                     <div class="kn-footer-contact-item">
                         <i class="fa-regular fa-envelope"></i>
                         <a href="mailto:contact@physiopii.in" style="color: #94a3b8;">contact@physiopii.in</a>

@@ -19,7 +19,7 @@
 
     {{-- ── 1. PRIMARY SEO META TAGS ── --}}
     <title>@yield('title', 'Physiopii — Expert Physiotherapy Care at Home & Online Consultation')</title>
-    <meta name="description" content="@yield('meta_description', 'Book certified & experienced physiotherapists for home visits and online consultations across India. Expert care for Back Pain, Knee Pain, Stroke Rehabilitation, Cervical Spondylosis & Sports Injuries.')">
+    <meta name="description" content="@yield('meta_description', 'Book verified physiotherapists for home visits and clinic appointments across India. Personalized care for pain relief, rehab, and recovery.')">
     <meta name="keywords" content="@yield('meta_keywords', 'physiotherapy at home near me, home visit physiotherapist, best physiotherapist near me, female physiotherapist for home visit, physiotherapy consultation cost, online physiotherapy consultation India, back pain physiotherapy treatment, knee pain physiotherapy, stroke rehabilitation at home, cervical spondylosis physiotherapy, sports injury rehab, post surgery physiotherapy, geriatric physiotherapy at home, best physio in India')">
     <meta name="author" content="Physiopii Healthcare">
     <meta name="robots" content="@yield('meta_robots', 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1')">

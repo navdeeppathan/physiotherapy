@@ -33,9 +33,9 @@
     </div>
 
     {{-- Top Brand Banner --}}
-    <div style="background: #ffffff; padding: 4px 0 6px; text-align: left;">
+    <div style="background: #ffffff; padding: 4px 0 6px; text-align: center;">
         @if($logoSrc)
-            <img src="{{ $logoSrc }}" alt="PhysioPii Logo" style="height: 50px; width: auto; display: block;">
+            <img src="{{ $logoSrc }}" alt="PhysioPii Logo" style="height: 50px; width: auto; display: block; margin: 0 auto;">
         @endif
         <div style="font-size: 11px; font-weight: 700; color: #1E3A8A; margin-top: 4px;">
             PIISYNC HEALTHCARE PVT LTD

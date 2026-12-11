@@ -18,17 +18,19 @@
     @endphp
 
     {{-- ── 1. PRIMARY SEO META TAGS ── --}}
-    <title>@yield('title', 'Physiopii — Expert Physiotherapy Care at Home & Online Consultation')</title>
-    <meta name="description" content="@yield('meta_description', 'Book verified physiotherapists for home visits and clinic appointments across India. Personalized care for pain relief, rehab, and recovery.')">
-    <meta name="keywords" content="@yield('meta_keywords', 'physiotherapy at home near me, home visit physiotherapist, best physiotherapist near me, female physiotherapist for home visit, physiotherapy consultation cost, online physiotherapy consultation India, back pain physiotherapy treatment, knee pain physiotherapy, stroke rehabilitation at home, cervical spondylosis physiotherapy, sports injury rehab, post surgery physiotherapy, geriatric physiotherapy at home, best physio in India')">
+    <title>@yield('title', 'Physiopii — Best Physiotherapist in Mumbai | Home & Clinic Care')</title>
+    <meta name="description" content="@yield('meta_description', 'Book verified physiotherapists in Mumbai & India for home visits and clinic appointments. Personalized care for pain relief and recovery.')">
+    <meta name="keywords" content="@yield('meta_keywords', 'physiotherapist in Mumbai, physiotherapy at home Mumbai, home visit physiotherapist Mumbai, best physiotherapist in Mumbai, female physiotherapist Mumbai, physiotherapy near me, back pain physiotherapy Mumbai, knee pain physiotherapy Mumbai, stroke rehabilitation at home Mumbai, sports injury rehab Mumbai, Andheri, Bandra, Powai, Dadar, Thane, Navi Mumbai')">
     <meta name="author" content="Physiopii Healthcare">
     <meta name="robots" content="@yield('meta_robots', 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1')">
     <link rel="canonical" href="@yield('canonical', $currentCanonical)">
     <meta name="rating" content="General">
     <meta name="revisit-after" content="2 days">
     <meta name="language" content="English">
-    <meta name="geo.region" content="IN">
-    <meta name="geo.placename" content="India">
+    <meta name="geo.region" content="IN-MH">
+    <meta name="geo.placename" content="Mumbai, Maharashtra, India">
+    <meta name="geo.position" content="19.0760;72.8777">
+    <meta name="ICBM" content="19.0760, 72.8777">
 
     {{-- ── 2. OPEN GRAPH META TAGS (WhatsApp, Facebook, LinkedIn, Telegram, iMessage) ── --}}
     <meta property="og:site_name" content="Physiopii">
@@ -130,14 +132,34 @@
             "caption": "Physiopii Logo"
           },
           "image": "{{ asset('assets/img/og-preview.png') }}",
-          "description": "Physiopii connects patients with certified, experienced physiotherapists for personalized home visits and online consultations across India.",
+          "description": "Physiopii connects patients in Mumbai and across India with certified, experienced physiotherapists for personalized home visits, in-clinic care, and online consultations.",
           "telephone": "+91-8855088426",
           "email": "contact@physiopii.in",
           "priceRange": "₹₹",
-          "areaServed": {
-            "@type": "Country",
-            "name": "India"
+          "address": {
+            "@type": "PostalAddress",
+            "addressLocality": "Mumbai",
+            "addressRegion": "MH",
+            "addressCountry": "IN"
           },
+          "areaServed": [
+            {
+              "@type": "City",
+              "name": "Mumbai"
+            },
+            {
+              "@type": "City",
+              "name": "Navi Mumbai"
+            },
+            {
+              "@type": "City",
+              "name": "Thane"
+            },
+            {
+              "@type": "Country",
+              "name": "India"
+            }
+          ],
           "aggregateRating": {
             "@type": "AggregateRating",
             "ratingValue": "4.9",
@@ -155,7 +177,7 @@
             "SportsMedicine",
             "Geriatrics"
           ],
-          "keywords": "physiotherapy at home near me, home visit physiotherapist, best physiotherapist near me, female physiotherapist for home visit, physiotherapy consultation cost, online physiotherapy consultation India, back pain physiotherapy treatment, knee pain physiotherapy near me, stroke rehabilitation at home, sports injury physio",
+          "keywords": "physiotherapist in Mumbai, physiotherapy at home Mumbai, home visit physiotherapist Mumbai, best physiotherapist near me, female physiotherapist for home visit, back pain physiotherapy Mumbai, knee pain physiotherapy Mumbai, stroke rehabilitation at home Mumbai, sports injury physio Mumbai",
           "availableService": [
             {
               "@type": "MedicalTherapy",

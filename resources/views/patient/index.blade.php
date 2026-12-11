@@ -1,12 +1,12 @@
 @extends('layouts.app')
 
-@section('title', 'PhysioPii — Expert Physiotherapy Care at Home & In-Clinic')
-@section('meta_description', 'Book verified physiotherapists for home visits and clinic appointments across India. Personalized care for pain relief, rehab, and recovery.')
-@section('meta_keywords', 'physiotherapy at home near me, home visit physiotherapist, best physiotherapist near me, female physiotherapist for home visit, physiotherapy consultation cost, online physiotherapy consultation India, back pain physiotherapy treatment, knee pain physiotherapy near me, stroke rehabilitation at home, cervical spondylosis physiotherapy, sports injury rehab near me, post surgery physio, geriatric physiotherapy at home, best physio in India')
+@section('title', 'PhysioPii — Best Physiotherapist in Mumbai | Home & Clinic Care')
+@section('meta_description', 'Book verified physiotherapists in Mumbai for home visits & clinic care. Expert treatment for back pain, knee rehab, stroke, and sports injuries.')
+@section('meta_keywords', 'physiotherapist in Mumbai, physiotherapy at home in Mumbai, home visit physiotherapist Mumbai, best physiotherapist Mumbai, female physiotherapist for home visit Mumbai, back pain physiotherapy Mumbai, knee pain physiotherapy Mumbai, stroke rehabilitation at home Mumbai, sports injury rehab Mumbai, Andheri, Bandra, Powai, Dadar, Thane, Navi Mumbai')
 @section('canonical', url('/'))
 @section('og_type', 'website')
-@section('og_title', 'PhysioPii — Expert Physiotherapy Care at Home & In-Clinic')
-@section('og_description', 'Book certified & experienced physiotherapists for home visits and clinic appointments across India. Evidence-based care for fast, lasting recovery.')
+@section('og_title', 'PhysioPii — Best Physiotherapist in Mumbai | Home & Clinic Care')
+@section('og_description', 'Book verified physiotherapists in Mumbai for home visits, in-clinic, and online sessions. Personalized care for pain relief and recovery.')
 
 @section('extra_json_ld')
 <script type="application/ld+json">
@@ -17,9 +17,9 @@
       "@type": "MedicalWebPage",
       "@id": "{{ url('/') }}#webpage",
       "url": "{{ url('/') }}",
-      "name": "PhysioPii — Expert Physiotherapy Care at Home & In-Clinic",
-      "description": "Book certified & experienced physiotherapists for home visits and clinic appointments across India. Personalized care for Back Pain, Knee Rehab, Sports Injuries, and Neurological Recovery.",
-      "keywords": "physiotherapy at home near me, home visit physiotherapist, best physiotherapist near me, female physiotherapist for home visit, physiotherapy consultation cost, online physiotherapy consultation India, back pain physiotherapy treatment, knee pain physiotherapy near me, stroke rehabilitation at home, sports injury physio",
+      "name": "PhysioPii — Best Physiotherapist in Mumbai | Home & Clinic Care",
+      "description": "Book verified physiotherapists in Mumbai for home visits and clinic appointments across Bandra, Andheri, Powai, Dadar, Worli, Thane, and Navi Mumbai.",
+      "keywords": "physiotherapist in Mumbai, physiotherapy at home Mumbai, home visit physiotherapist Mumbai, best physiotherapist near me, female physiotherapist Mumbai, back pain physiotherapy Mumbai, knee pain physiotherapy Mumbai, stroke rehabilitation at home Mumbai, sports injury physio Mumbai",
       "about": [
         {
           "@type": "MedicalSpecialty",
@@ -89,6 +89,14 @@
           "acceptedAnswer": {
             "@type": "Answer",
             "text": "Most private health insurance providers and medical reimbursement policies cover consultations and physical therapy provided by registered practitioners. An itemized invoice is provided instantly after each session."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which areas in Mumbai do your physiotherapists cover for home visits?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "PhysioPii provides verified home visit and in-clinic physiotherapists across Mumbai including South Mumbai, Dadar, Worli, Bandra, Juhu, Andheri, Powai, Goregaon, Malad, Borivali, Chembur, Thane, and Navi Mumbai."
           }
         }
       ]
@@ -3315,6 +3323,17 @@ a {
                             Most private health insurance providers and medical reimbursement policies cover consultations and physical therapy provided by registered practitioners. An itemized invoice is provided instantly after each session.
                         </div>
                     </div>
+
+                    {{-- FAQ 6 --}}
+                    <div class="kn-faq-item">
+                        <button class="kn-faq-trigger" type="button">
+                            <span>Which areas in Mumbai do your physiotherapists cover for home visits?</span>
+                            <i class="fa-solid fa-plus kn-faq-icon"></i>
+                        </button>
+                        <div class="kn-faq-panel">
+                            PhysioPii provides verified home visit and in-clinic physiotherapists across Mumbai including South Mumbai, Dadar, Worli, Bandra, Juhu, Andheri, Powai, Goregaon, Malad, Borivali, Chembur, Thane, and Navi Mumbai.
+                        </div>
+                    </div>
                 </div>
 
             </div>
@@ -3448,7 +3467,7 @@ a {
                         </div>
                     </a>
                     <p class="kn-footer-desc">
-                        Connecting you with certified physiotherapy specialists for comprehensive in-clinic and at-home rehabilitation.
+                        Connecting you with certified physiotherapy specialists in Mumbai and across India for comprehensive in-clinic and at-home rehabilitation.
                     </p>
                 </div>
 

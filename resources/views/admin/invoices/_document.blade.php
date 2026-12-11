@@ -33,34 +33,14 @@
     </div>
 
     {{-- Top Brand Banner --}}
-    <table style="width: 100%; border-collapse: collapse; margin-bottom: 6px;">
-        <tr>
-            <td style="width: 12px; background-color: #133B5C; padding: 0;">&nbsp;</td>
-            <td style="width: 310px; padding: 4px 10px 4px 10px; vertical-align: middle;">
-                <table style="border-collapse: collapse;">
-                    <tr>
-                        @if($logoSrc)
-                            <td style="padding-right: 10px; vertical-align: middle;">
-                                <img src="{{ $logoSrc }}" alt="PhysioPii Logo" style="height: 46px; width: auto; display: block;">
-                            </td>
-                        @endif
-                        <td style="vertical-align: middle;">
-                            <div style="font-size: 20px; font-weight: 800; color: #111827; letter-spacing: 0.5px; line-height: 1.1;">
-                                PhysioPii
-                            </div>
-                            <div style="font-size: 8.5px; color: #0E7490; letter-spacing: 1.2px; font-weight: 600; margin-top: 2px;">
-                                MOVE BETTER. LIVE BETTER.
-                            </div>
-                        </td>
-                    </tr>
-                </table>
-                <div style="font-size: 11px; font-weight: 700; color: #1E3A8A; margin-top: 3px;">
-                    PIISYNC HEALTHCARE PVT LTD
-                </div>
-            </td>
-            <td style="background-color: #F59E0B; height: 34px; vertical-align: middle; padding: 0;">&nbsp;</td>
-        </tr>
-    </table>
+    <div style="background: #ffffff; padding: 4px 0 6px; text-align: left;">
+        @if($logoSrc)
+            <img src="{{ $logoSrc }}" alt="PhysioPii Logo" style="height: 50px; width: auto; display: block;">
+        @endif
+        <div style="font-size: 11px; font-weight: 700; color: #1E3A8A; margin-top: 4px;">
+            PIISYNC HEALTHCARE PVT LTD
+        </div>
+    </div>
 
     {{-- Clinic Location Line --}}
     <div style="text-align: center; font-size: 10px; color: #374151; padding: 4px 18px 8px; border-bottom: 3px solid #F59E0B;">

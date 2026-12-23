@@ -795,7 +795,9 @@
 
         <!-- Navigation -->
         <nav class="sidebar-nav">
+            @php $navUser = auth()->user(); @endphp
 
+            @if($navUser && $navUser->hasTabPermission('dashboard', 'view'))
             <div class="nav-item">
                 <a href="{{ route('admin.dashboard') }}"
                    data-tooltip="Dashboard"
@@ -809,7 +811,9 @@
                     <span class="nav-text">Dashboard</span>
                 </a>
             </div>
+            @endif
 
+            @if($navUser && $navUser->hasTabPermission('reports', 'view'))
             <div class="nav-item">
                 <a href="{{ route('admin.reports.index') }}"
                    data-tooltip="Reports & Analytics"
@@ -823,7 +827,9 @@
                     <span class="nav-text">Reports &amp; Analytics</span>
                 </a>
             </div>
+            @endif
 
+            @if($navUser && $navUser->hasTabPermission('doctors', 'view'))
             <div class="nav-item">
                 <a href="{{ route('admin.users.doctorsindex') }}"
                    data-tooltip="Doctors"
@@ -837,7 +843,9 @@
                     <span class="nav-text">Doctors</span>
                 </a>
             </div>
+            @endif
 
+            @if($navUser && $navUser->hasTabPermission('doctor_slots', 'view'))
             <div class="nav-item">
                 <a href="{{ route('admin.doctors.slots.overview') }}"
                    data-tooltip="Doctor Slots"
@@ -851,7 +859,9 @@
                     <span class="nav-text">Doctor Slots</span>
                 </a>
             </div>
+            @endif
 
+            @if($navUser && $navUser->hasTabPermission('patients', 'view'))
             <div class="nav-item">
                 <a href="{{ route('admin.users.index') }}"
                    data-tooltip="Users"
@@ -865,7 +875,9 @@
                     <span class="nav-text">Patients</span>
                 </a>
             </div>
+            @endif
 
+            @if($navUser && $navUser->hasTabPermission('patient_documents', 'view'))
             <div class="nav-item">
                 <a href="{{ route('admin.patient-documents.index') }}"
                    data-tooltip="Patient Documents"
@@ -879,7 +891,9 @@
                     <span class="nav-text">Patient Documents</span>
                 </a>
             </div>
+            @endif
 
+            @if($navUser && $navUser->hasTabPermission('appointments', 'view'))
             <div class="nav-item">
                 <a href="{{ route('admin.appointments.index') }}"
                    data-tooltip="Appointments"
@@ -893,7 +907,9 @@
                     <span class="nav-text">Appointments</span>
                 </a>
             </div>
+            @endif
 
+            @if($navUser && $navUser->hasTabPermission('invoices', 'view'))
             <div class="nav-item">
                 <a href="{{ route('admin.invoices.index') }}"
                    data-tooltip="Invoices"
@@ -907,7 +923,9 @@
                     <span class="nav-text">Invoices</span>
                 </a>
             </div>
+            @endif
 
+            @if($navUser && $navUser->hasTabPermission('leads', 'view'))
             <div class="nav-item">
                 <a href="{{ route('admin.leads.index') }}"
                    data-tooltip="Leads CRM"
@@ -921,10 +939,12 @@
                     <span class="nav-text">Leads CRM</span>
                 </a>
             </div>
+            @endif
 
+            @if($navUser && $navUser->hasTabPermission('staff', 'view'))
             <div class="nav-item">
                 <a href="{{ route('admin.staff.index') }}"
-                   data-tooltip="Sales &amp; Telecallers"
+                   data-tooltip="Staff &amp; Permissions"
                    class="nav-link {{ Request::is('admin/staff*') ? 'active' : '' }}">
                     <span class="nav-icon">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -932,10 +952,12 @@
                                 d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
                         </svg>
                     </span>
-                    <span class="nav-text">Sales &amp; Telecallers</span>
+                    <span class="nav-text">Staff &amp; Permissions</span>
                 </a>
             </div>
+            @endif
 
+            @if($navUser && $navUser->hasTabPermission('mail_test', 'view'))
             <div class="nav-item">
                 <a href="{{ route('admin.mail-test.index') }}"
                    data-tooltip="SMTP / Mail Test"
@@ -949,7 +971,9 @@
                     <span class="nav-text">SMTP / Mail Test</span>
                 </a>
             </div>
+            @endif
 
+            @if($navUser && $navUser->hasTabPermission('transfer_requests', 'view'))
             <div class="nav-item">
                 <a href="{{ route('admin.appointment-transfer-requests.index') }}"
                    data-tooltip="Transfer Requests"
@@ -963,7 +987,9 @@
                     <span class="nav-text">Transfer Requests</span>
                 </a>
             </div>
+            @endif
 
+            @if($navUser && $navUser->hasTabPermission('specializations', 'view'))
             <div class="nav-item">
                 <a href="{{ route('admin.specializations.index') }}"
                    data-tooltip="Specializations"
@@ -977,7 +1003,9 @@
                     <span class="nav-text">Specializations</span>
                 </a>
             </div>
+            @endif
 
+            @if($navUser && $navUser->hasTabPermission('banners', 'view'))
             <div class="nav-item">
                 <a href="{{ route('admin.banners.index') }}"
                    data-tooltip="Hero Banners"
@@ -991,7 +1019,9 @@
                     <span class="nav-text">Hero Banners</span>
                 </a>
             </div>
+            @endif
 
+            @if($navUser && $navUser->hasTabPermission('enquiries', 'view'))
             <div class="nav-item">
                 <a href="{{ route('admin.enquiries.index') }}"
                    data-tooltip="Enquiries"
@@ -1005,7 +1035,9 @@
                     <span class="nav-text">Enquiries</span>
                 </a>
             </div>
+            @endif
 
+            @if($navUser && $navUser->hasTabPermission('assessments', 'view'))
             <div class="nav-item">
                 <a href="{{ Route::has('admin.assessments.index') ? route('admin.assessments.index') : url('admin/assessments') }}"
                    data-tooltip="Assessments"
@@ -1019,7 +1051,9 @@
                     <span class="nav-text">Assessments</span>
                 </a>
             </div>
+            @endif
 
+            @if($navUser && $navUser->hasTabPermission('exercises', 'view'))
             <div class="nav-item">
                 <a href="{{ Route::has('admin.exercises.index') ? route('admin.exercises.index') : url('admin/exercises') }}"
                    data-tooltip="Exercise Library"
@@ -1033,7 +1067,9 @@
                     <span class="nav-text">Exercise Library</span>
                 </a>
             </div>
+            @endif
 
+            @if($navUser && $navUser->hasTabPermission('parameters', 'view'))
             <div class="nav-item">
                 <a href="{{ Route::has('admin.parameters.index') ? route('admin.parameters.index') : url('admin/parameters') }}"
                    data-tooltip="Parameters"
@@ -1047,7 +1083,9 @@
                     <span class="nav-text">Parameters</span>
                 </a>
             </div>
+            @endif
 
+            @if($navUser && $navUser->hasTabPermission('patient_plans', 'view'))
             <div class="nav-item">
                 <a href="{{ route('admin.patient-plans.index') }}"
                    data-tooltip="Patient Plans"
@@ -1061,7 +1099,9 @@
                     <span class="nav-text">Patient Plans</span>
                 </a>
             </div>
+            @endif
 
+            @if($navUser && $navUser->hasTabPermission('patient_plan_subscriptions', 'view'))
             <div class="nav-item">
                 <a href="{{ route('admin.patient-plan-subscriptions.index') }}"
                    data-tooltip="Subscriptions"
@@ -1075,6 +1115,7 @@
                     <span class="nav-text">Patient Subscriptions</span>
                 </a>
             </div>
+            @endif
 
         </nav>
 

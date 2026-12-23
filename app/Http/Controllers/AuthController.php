@@ -517,6 +517,10 @@ class AuthController extends Controller
                 return redirect()->route('admin.dashboard');
             }
 
+            if (in_array($loggedUser->role, ['front_desk', 'account'], true)) {
+                return redirect(\App\Services\AdminPermissionService::firstAllowedUrl($loggedUser));
+            }
+
             if ($loggedUser->role === 'sales') {
                 return redirect()->route('sales.dashboard');
             }

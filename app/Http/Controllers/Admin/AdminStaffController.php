@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
-use App\Services\LeadService;
+use App\Services\AdminPermissionService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
@@ -13,11 +13,12 @@ class AdminStaffController extends Controller
 {
     public function index(Request $request)
     {
-        LeadService::ensureTablesExist();
+        AdminPermissionService::ensureColumnExists();
 
-        $query = User::whereIn('role', ['sales', 'telecaller'])->latest('id');
+        $allowedRoles = array_keys(AdminPermissionService::STAFF_ROLES);
+        $query = User::whereIn('role', $allowedRoles)->latest('id');
 
-        if ($request->filled('role') && in_array($request->role, ['sales', 'telecaller'])) {
+        if ($request->filled('role') && in_array($request->role, $allowedRoles, true)) {
             $query->where('role', $request->role);
         }
 
@@ -31,14 +32,19 @@ class AdminStaffController extends Controller
             });
         }
 
-        $staff = $query->paginate(20)->withQueryString();
+        $staff        = $query->paginate(20)->withQueryString();
+        $roles        = AdminPermissionService::STAFF_ROLES;
+        $tabs         = AdminPermissionService::TABS;
+        $roleDefaults = AdminPermissionService::ROLE_DEFAULTS;
 
-        return view('admin.staff.index', compact('staff'));
+        return view('admin.staff.index', compact('staff', 'roles', 'tabs', 'roleDefaults'));
     }
 
     public function store(Request $request)
     {
-        LeadService::ensureTablesExist();
+        AdminPermissionService::ensureColumnExists();
+
+        $allowedRoles = array_keys(AdminPermissionService::STAFF_ROLES);
 
         $request->merge([
             'email' => trim((string) $request->input('email')),
@@ -49,10 +55,13 @@ class AdminStaffController extends Controller
             'name'              => 'required|string|max:191',
             'email'             => 'required|email|unique:users,email',
             'phone'             => 'required|string|max:25|unique:users,phone',
-            'role'              => 'required|in:sales,telecaller',
+            'role'              => ['required', Rule::in($allowedRoles)],
             'assigned_hospital' => 'nullable|string|max:191',
             'password'          => 'required|string|min:6',
+            'permissions'       => 'nullable|array',
         ]);
+
+        $permissions = AdminPermissionService::sanitizePermissions($request->input('permissions', []));
 
         try {
             User::create([
@@ -61,6 +70,7 @@ class AdminStaffController extends Controller
                 'phone'             => $validated['phone'],
                 'role'              => $validated['role'],
                 'assigned_hospital' => $validated['role'] === 'sales' ? ($validated['assigned_hospital'] ?? null) : null,
+                'permissions'       => $permissions,
                 'password'          => Hash::make($validated['password']),
                 'status'            => 'active',
             ]);
@@ -70,13 +80,16 @@ class AdminStaffController extends Controller
             ]);
         }
 
-        return redirect()->route('admin.staff.index')->with('success', ucfirst($validated['role']) . ' account created successfully.');
+        $roleLabel = AdminPermissionService::STAFF_ROLES[$validated['role']] ?? ucfirst($validated['role']);
+        return redirect()->route('admin.staff.index')->with('success', $roleLabel . ' account created successfully.');
     }
 
     public function update(Request $request, $id)
     {
-        LeadService::ensureTablesExist();
-        $user = User::whereIn('role', ['sales', 'telecaller'])->findOrFail($id);
+        AdminPermissionService::ensureColumnExists();
+
+        $allowedRoles = array_keys(AdminPermissionService::STAFF_ROLES);
+        $user = User::whereIn('role', $allowedRoles)->findOrFail($id);
 
         $request->merge([
             'email' => trim((string) $request->input('email')),
@@ -87,10 +100,11 @@ class AdminStaffController extends Controller
             'name'              => 'required|string|max:191',
             'email'             => ['required', 'email', Rule::unique('users', 'email')->ignore($user->id)],
             'phone'             => ['required', 'string', 'max:25', Rule::unique('users', 'phone')->ignore($user->id)],
-            'role'              => 'required|in:sales,telecaller',
+            'role'              => ['required', Rule::in($allowedRoles)],
             'assigned_hospital' => 'nullable|string|max:191',
             'status'            => 'required|in:active,inactive',
             'password'          => 'nullable|string|min:6',
+            'permissions'       => 'nullable|array',
         ]);
 
         $data = [
@@ -99,6 +113,7 @@ class AdminStaffController extends Controller
             'phone'             => $validated['phone'],
             'role'              => $validated['role'],
             'assigned_hospital' => $validated['role'] === 'sales' ? ($validated['assigned_hospital'] ?? null) : null,
+            'permissions'       => AdminPermissionService::sanitizePermissions($request->input('permissions', [])),
             'status'            => $validated['status'],
         ];
 
@@ -114,12 +129,14 @@ class AdminStaffController extends Controller
             ]);
         }
 
-        return redirect()->route('admin.staff.index')->with('success', 'Staff account updated successfully.');
+        return redirect()->route('admin.staff.index')->with('success', 'Staff account & permissions updated successfully.');
     }
 
     public function destroy($id)
     {
-        $user = User::whereIn('role', ['sales', 'telecaller'])->findOrFail($id);
+        AdminPermissionService::ensureColumnExists();
+        $allowedRoles = array_keys(AdminPermissionService::STAFF_ROLES);
+        $user = User::whereIn('role', $allowedRoles)->findOrFail($id);
         $user->delete();
 
         return redirect()->route('admin.staff.index')->with('success', 'Staff account deleted.');

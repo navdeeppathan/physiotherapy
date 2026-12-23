@@ -26,6 +26,7 @@ class User extends Authenticatable
     protected $fillable = [
         'role',
         'assigned_hospital',
+        'permissions',
         'name',
         'email',
         'phone',
@@ -62,7 +63,36 @@ class User extends Authenticatable
         'email_verified_at' => 'datetime',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
+        'permissions' => 'array',
     ];
+
+    public function isSuperAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+
+    public function hasTabPermission(string $tabKey, string $action = 'view'): bool
+    {
+        if ($this->role === 'admin') {
+            return true;
+        }
+
+        $perms = is_array($this->permissions) ? $this->permissions : [];
+        if (empty($perms[$tabKey])) {
+            return false;
+        }
+
+        if ($action === 'view') {
+            return !empty($perms[$tabKey]['view']) || !empty($perms[$tabKey]['add']) || !empty($perms[$tabKey]['edit']);
+        }
+
+        return !empty($perms[$tabKey][$action]);
+    }
+
+    public function getRoleLabelAttribute(): string
+    {
+        return \App\Services\AdminPermissionService::ALL_ROLES[$this->role] ?? ucfirst((string) $this->role);
+    }
 
     /**
      * Always lowercase and trim email before storing

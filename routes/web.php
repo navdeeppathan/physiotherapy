@@ -206,7 +206,7 @@ Route::post('/patient/appointment/{appointment}/cancel',[PatientAppointmentContr
 Route::get('/admin-login', [AuthController::class, 'showLogin'])->name('admin.login');
 Route::post('/admin-login', [AuthController::class, 'login'])->name('admin.login.check');
 
-Route::middleware(['auth:web', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth:web', 'role:admin,front_desk,account,sales,telecaller', 'admin.permission'])->prefix('admin')->name('admin.')->group(function () {
 
     Route::get('/patients/{patient}/book', [AdminAppointmentController::class, 'create'])->name('appointments.create');
     Route::post('/appointments/store', [AdminAppointmentController::class, 'store'])->name('appointments.store');

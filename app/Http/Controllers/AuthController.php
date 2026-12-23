@@ -128,16 +128,7 @@ class AuthController extends Controller
         }
         $adminFeeType = $request->input('admin_fee_type', 'fixed');
 
-        if (!\Illuminate\Support\Facades\Schema::hasColumn('doctor_profiles', 'service')) {
-            \Illuminate\Support\Facades\Schema::table('doctor_profiles', function ($table) {
-                $table->string('service')->nullable()->after('specialization');
-            });
-        }
-        if (!\Illuminate\Support\Facades\Schema::hasColumn('doctor_profiles', 'badge')) {
-            \Illuminate\Support\Facades\Schema::table('doctor_profiles', function ($table) {
-                $table->string('badge')->nullable()->default('Trusted')->after('service');
-            });
-        }
+        $this->ensureDoctorProfileSchema();
 
         $doctor->profile()->create([
             'specialization'         => $request->has('specializations')
@@ -267,16 +258,7 @@ class AuthController extends Controller
         }
         $adminFeeType = $request->input('admin_fee_type', ($doctor->fee->admin_fee_type ?? 'fixed'));
 
-        if (!\Illuminate\Support\Facades\Schema::hasColumn('doctor_profiles', 'service')) {
-            \Illuminate\Support\Facades\Schema::table('doctor_profiles', function ($table) {
-                $table->string('service')->nullable()->after('specialization');
-            });
-        }
-        if (!\Illuminate\Support\Facades\Schema::hasColumn('doctor_profiles', 'badge')) {
-            \Illuminate\Support\Facades\Schema::table('doctor_profiles', function ($table) {
-                $table->string('badge')->nullable()->default('Trusted')->after('service');
-            });
-        }
+        $this->ensureDoctorProfileSchema();
 
         $doctor->profile()->updateOrCreate(
             ['user_id'=>$doctor->id],
@@ -767,6 +749,37 @@ class AuthController extends Controller
             }
 
             return redirect()->back()->with('error', 'Failed to delete doctors: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Ensure doctor_profiles supports multi-specialization CSV strings, service, and badge.
+     */
+    private function ensureDoctorProfileSchema(): void
+    {
+        if (!\Illuminate\Support\Facades\Schema::hasColumn('doctor_profiles', 'service')) {
+            \Illuminate\Support\Facades\Schema::table('doctor_profiles', function ($table) {
+                $table->string('service')->nullable()->after('specialization');
+            });
+        }
+        if (!\Illuminate\Support\Facades\Schema::hasColumn('doctor_profiles', 'badge')) {
+            \Illuminate\Support\Facades\Schema::table('doctor_profiles', function ($table) {
+                $table->string('badge')->nullable()->default('Trusted')->after('service');
+            });
+        }
+
+        if (\Illuminate\Support\Facades\DB::getDriverName() === 'mysql') {
+            $col = \Illuminate\Support\Facades\DB::selectOne("SHOW COLUMNS FROM `doctor_profiles` LIKE 'specialization'");
+            $colType = strtolower((string) ($col->Type ?? ''));
+            if ($colType !== '' && !str_contains($colType, 'text') && !preg_match('/varchar\((?:25[5-9]|[3-9]\d\d|\d{4,})\)/', $colType)) {
+                $fks = \Illuminate\Support\Facades\DB::select(
+                    "SELECT CONSTRAINT_NAME FROM information_schema.KEY_COLUMN_USAGE WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'doctor_profiles' AND COLUMN_NAME = 'specialization' AND REFERENCED_TABLE_NAME IS NOT NULL"
+                );
+                foreach ($fks as $fk) {
+                    \Illuminate\Support\Facades\DB::statement("ALTER TABLE `doctor_profiles` DROP FOREIGN KEY `{$fk->CONSTRAINT_NAME}`");
+                }
+                \Illuminate\Support\Facades\DB::statement("ALTER TABLE `doctor_profiles` MODIFY `specialization` VARCHAR(500) NULL");
+            }
         }
     }
 }

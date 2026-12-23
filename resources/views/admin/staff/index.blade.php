@@ -14,11 +14,10 @@
             <h1 style="font-size: 22px; font-weight: 700; color: #0F172A; margin: 0 0 3px;">Staff &amp; Role Permissions</h1>
             <p style="font-size: 13px; color: #64748B; margin: 0;">Manage Front Desk, Account, Sales &amp; Telecaller accounts with per-tab View, Add &amp; Edit access.</p>
         </div>
-        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addStaffModal"
-                onclick="applyRolePreset('add')"
-                style="border-radius: 10px; font-weight: 600; background: #2563EB; border: none; padding: 10px 18px;">
+        <a href="{{ route('admin.staff.create') }}" class="btn btn-primary"
+           style="border-radius: 10px; font-weight: 600; background: #2563EB; border: none; padding: 10px 18px;">
             + Add Staff Member
-        </button>
+        </a>
     </div>
 
     <div class="card border-0 shadow-sm rounded-4 mb-3">
@@ -109,18 +108,9 @@
                                 </span>
                             </td>
                             <td class="text-end pe-4">
-                                <button type="button" class="btn btn-sm btn-outline-primary rounded-3 me-1 btn-edit-staff"
-                                        data-bs-toggle="modal" data-bs-target="#editStaffModal"
-                                        data-action="{{ route('admin.staff.update', $member->id) }}"
-                                        data-name="{{ $member->name }}"
-                                        data-email="{{ $member->email }}"
-                                        data-phone="{{ $member->phone }}"
-                                        data-role="{{ $member->role }}"
-                                        data-hospital="{{ $member->assigned_hospital }}"
-                                        data-status="{{ $member->status }}"
-                                        data-permissions='@json($perms)'>
+                                <a href="{{ route('admin.staff.edit', $member->id) }}" class="btn btn-sm btn-outline-primary rounded-3 me-1">
                                     Edit &amp; Permissions
-                                </button>
+                                </a>
                                 <form action="{{ route('admin.staff.destroy', $member->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete {{ $member->name }}?');">
                                     @csrf @method('DELETE')
                                     <button type="submit" class="btn btn-sm btn-outline-danger rounded-3">Delete</button>
@@ -138,198 +128,4 @@
         @endif
     </div>
 </div>
-
-{{-- Add Staff Modal --}}
-<div class="modal fade" id="addStaffModal" tabindex="-1">
-    <div class="modal-dialog modal-lg modal-dialog-scrollable">
-        <div class="modal-content rounded-4 border-0 shadow">
-            <div class="modal-header border-0 pb-0">
-                <h5 class="modal-title fw-bold">Add Staff Member &amp; Permissions</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <form action="{{ route('admin.staff.store') }}" method="POST">
-                @csrf
-                <div class="modal-body">
-                    <div class="row g-2 mb-3">
-                        <div class="col-md-6">
-                            <label class="form-label small fw-semibold">Role *</label>
-                            <select name="role" id="add_staff_role" class="form-select rounded-3" required onchange="toggleHospitalField('add'); applyRolePreset('add');">
-                                @foreach($roles as $roleKey => $roleLabel)
-                                    <option value="{{ $roleKey }}">{{ $roleLabel }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label small fw-semibold">Full Name *</label>
-                            <input type="text" name="name" class="form-control rounded-3" required>
-                        </div>
-                    </div>
-                    <div class="row g-2 mb-3">
-                        <div class="col-md-6">
-                            <label class="form-label small fw-semibold">Phone *</label>
-                            <input type="text" name="phone" class="form-control rounded-3" required>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label small fw-semibold">Email *</label>
-                            <input type="email" name="email" class="form-control rounded-3" required>
-                        </div>
-                    </div>
-                    <div class="row g-2 mb-2">
-                        <div class="col-md-6">
-                            <label class="form-label small fw-semibold">Password *</label>
-                            <input type="password" name="password" class="form-control rounded-3" minlength="6" required>
-                        </div>
-                        <div class="col-md-6" id="add_hospital_wrap" style="display:none;">
-                            <label class="form-label small fw-semibold">Assigned Hospital (for Sales Rep)</label>
-                            <input type="text" name="assigned_hospital" class="form-control rounded-3" placeholder="e.g. Lifeline Hospital">
-                        </div>
-                    </div>
-
-                    @include('admin.staff._permissions_table', ['prefix' => 'add', 'tabs' => $tabs])
-                </div>
-                <div class="modal-footer border-0 pt-0">
-                    <button type="button" class="btn btn-light rounded-3" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary rounded-3">Create Account</button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
-
-{{-- Edit Staff Modal --}}
-<div class="modal fade" id="editStaffModal" tabindex="-1">
-    <div class="modal-dialog modal-lg modal-dialog-scrollable">
-        <div class="modal-content rounded-4 border-0 shadow">
-            <div class="modal-header border-0 pb-0">
-                <h5 class="modal-title fw-bold">Edit Staff &amp; Permissions</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <form id="editStaffForm" action="" method="POST">
-                @csrf @method('PUT')
-                <div class="modal-body">
-                    <div class="row g-2 mb-3">
-                        <div class="col-md-4">
-                            <label class="form-label small fw-semibold">Role *</label>
-                            <select name="role" id="edit_staff_role" class="form-select rounded-3" required onchange="toggleHospitalField('edit')">
-                                @foreach($roles as $roleKey => $roleLabel)
-                                    <option value="{{ $roleKey }}">{{ $roleLabel }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label small fw-semibold">Status *</label>
-                            <select name="status" id="edit_staff_status" class="form-select rounded-3" required>
-                                <option value="active">Active</option>
-                                <option value="inactive">Inactive</option>
-                            </select>
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label small fw-semibold">Full Name *</label>
-                            <input type="text" name="name" id="edit_staff_name" class="form-control rounded-3" required>
-                        </div>
-                    </div>
-                    <div class="row g-2 mb-3">
-                        <div class="col-md-6">
-                            <label class="form-label small fw-semibold">Phone *</label>
-                            <input type="text" name="phone" id="edit_staff_phone" class="form-control rounded-3" required>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label small fw-semibold">Email *</label>
-                            <input type="email" name="email" id="edit_staff_email" class="form-control rounded-3" required>
-                        </div>
-                    </div>
-                    <div class="row g-2 mb-2">
-                        <div class="col-md-6">
-                            <label class="form-label small fw-semibold">New Password (leave blank to keep)</label>
-                            <input type="password" name="password" class="form-control rounded-3" minlength="6">
-                        </div>
-                        <div class="col-md-6" id="edit_hospital_wrap" style="display:none;">
-                            <label class="form-label small fw-semibold">Assigned Hospital (for Sales Rep)</label>
-                            <input type="text" name="assigned_hospital" id="edit_staff_hospital" class="form-control rounded-3">
-                        </div>
-                    </div>
-
-                    @include('admin.staff._permissions_table', ['prefix' => 'edit', 'tabs' => $tabs])
-                </div>
-                <div class="modal-footer border-0 pt-0">
-                    <button type="button" class="btn btn-light rounded-3" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary rounded-3">Save Changes</button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
-
-<script>
-const ROLE_DEFAULTS = @json($roleDefaults);
-const ALL_TABS = @json(array_keys($tabs));
-
-function toggleHospitalField(prefix) {
-    const roleEl = document.getElementById(prefix + '_staff_role');
-    const wrapEl = document.getElementById(prefix + '_hospital_wrap');
-    if (roleEl && wrapEl) {
-        wrapEl.style.display = roleEl.value === 'sales' ? 'block' : 'none';
-    }
-}
-
-function setPermissionsMatrix(prefix, perms) {
-    ALL_TABS.forEach(tab => {
-        const p = perms[tab] || {};
-        const vEl = document.getElementById(prefix + '_perm_' + tab + '_view');
-        const aEl = document.getElementById(prefix + '_perm_' + tab + '_add');
-        const eEl = document.getElementById(prefix + '_perm_' + tab + '_edit');
-        if (vEl) vEl.checked = !!(p.view || p.add || p.edit);
-        if (aEl) aEl.checked = !!p.add;
-        if (eEl) eEl.checked = !!p.edit;
-    });
-}
-
-function applyRolePreset(prefix) {
-    const role = document.getElementById(prefix + '_staff_role')?.value || 'front_desk';
-    setPermissionsMatrix(prefix, ROLE_DEFAULTS[role] || {});
-    toggleHospitalField(prefix);
-}
-
-function toggleAllPerms(prefix, checked) {
-    document.querySelectorAll('.perm-cb[data-prefix="' + prefix + '"]').forEach(cb => {
-        cb.checked = checked;
-    });
-}
-
-document.querySelectorAll('.perm-cb').forEach(cb => {
-    cb.addEventListener('change', function () {
-        const prefix = this.dataset.prefix;
-        const tab = this.dataset.tab;
-        const action = this.dataset.action;
-        const vEl = document.getElementById(prefix + '_perm_' + tab + '_view');
-        const aEl = document.getElementById(prefix + '_perm_' + tab + '_add');
-        const eEl = document.getElementById(prefix + '_perm_' + tab + '_edit');
-
-        if ((action === 'add' || action === 'edit') && this.checked && vEl) {
-            vEl.checked = true;
-        }
-        if (action === 'view' && !this.checked) {
-            if (aEl) aEl.checked = false;
-            if (eEl) eEl.checked = false;
-        }
-    });
-});
-
-document.querySelectorAll('.btn-edit-staff').forEach(btn => {
-    btn.addEventListener('click', function () {
-        document.getElementById('editStaffForm').action = this.dataset.action;
-        document.getElementById('edit_staff_name').value = this.dataset.name || '';
-        document.getElementById('edit_staff_email').value = this.dataset.email || '';
-        document.getElementById('edit_staff_phone').value = this.dataset.phone || '';
-        document.getElementById('edit_staff_role').value = this.dataset.role || 'front_desk';
-        document.getElementById('edit_staff_hospital').value = this.dataset.hospital || '';
-        document.getElementById('edit_staff_status').value = this.dataset.status || 'active';
-        toggleHospitalField('edit');
-
-        let perms = {};
-        try { perms = JSON.parse(this.dataset.permissions || '{}') || {}; } catch (e) { perms = {}; }
-        setPermissionsMatrix('edit', perms);
-    });
-});
-</script>
 @endsection

@@ -325,7 +325,9 @@ Route::middleware(['auth:web', 'role:admin,front_desk,account,sales,telecaller',
     Route::delete('/leads/{id}', [AdminLeadController::class, 'destroy'])->name('leads.destroy');
 
     Route::get('/staff', [AdminStaffController::class, 'index'])->name('staff.index');
+    Route::get('/staff/create', [AdminStaffController::class, 'create'])->name('staff.create');
     Route::post('/staff', [AdminStaffController::class, 'store'])->name('staff.store');
+    Route::get('/staff/{id}/edit', [AdminStaffController::class, 'edit'])->name('staff.edit');
     Route::put('/staff/{id}', [AdminStaffController::class, 'update'])->name('staff.update');
     Route::delete('/staff/{id}', [AdminStaffController::class, 'destroy'])->name('staff.destroy');
 

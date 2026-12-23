@@ -40,6 +40,31 @@ class AdminStaffController extends Controller
         return view('admin.staff.index', compact('staff', 'roles', 'tabs', 'roleDefaults'));
     }
 
+    public function create()
+    {
+        AdminPermissionService::ensureColumnExists();
+
+        $member       = null;
+        $roles        = AdminPermissionService::STAFF_ROLES;
+        $tabs         = AdminPermissionService::TABS;
+        $roleDefaults = AdminPermissionService::ROLE_DEFAULTS;
+
+        return view('admin.staff.form', compact('member', 'roles', 'tabs', 'roleDefaults'));
+    }
+
+    public function edit($id)
+    {
+        AdminPermissionService::ensureColumnExists();
+
+        $allowedRoles = array_keys(AdminPermissionService::STAFF_ROLES);
+        $member       = User::whereIn('role', $allowedRoles)->findOrFail($id);
+        $roles        = AdminPermissionService::STAFF_ROLES;
+        $tabs         = AdminPermissionService::TABS;
+        $roleDefaults = AdminPermissionService::ROLE_DEFAULTS;
+
+        return view('admin.staff.form', compact('member', 'roles', 'tabs', 'roleDefaults'));
+    }
+
     public function store(Request $request)
     {
         AdminPermissionService::ensureColumnExists();

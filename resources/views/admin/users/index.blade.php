@@ -691,8 +691,52 @@
                                     </label>
                                 @endif
                             </td>
-                             <td>
+                            <td>
                                 <div class="d-flex align-items-center gap-2">
+                                    @php
+                                        $patAddrs = $user->addresses->map(function ($a) {
+                                            return trim(implode(', ', array_filter([$a->label ?? null, $a->address_line ?? $a->address ?? null, $a->city ?? null, $a->state ?? null, $a->pincode ?? null])));
+                                        })->filter()->values()->all();
+                                        $recentAppts = $user->patientAppointments->map(function ($ap) {
+                                            return [
+                                                'id'     => $ap->id,
+                                                'doctor' => $ap->doctor->name ?? 'N/A',
+                                                'date'   => $ap->appointment_date ? date('d M Y', strtotime($ap->appointment_date)) : '—',
+                                                'time'   => trim(($ap->start_time ?? '') . ' - ' . ($ap->end_time ?? ''), ' -'),
+                                                'status' => ucfirst($ap->status ?? 'pending'),
+                                            ];
+                                        })->values()->all();
+                                        $patientPayload = [
+                                            'id'            => $user->id,
+                                            'name'          => $user->name,
+                                            'email'         => $user->email ?? '—',
+                                            'phone'         => $user->phone ?? '—',
+                                            'dob'           => $user->dob ? \Carbon\Carbon::parse($user->dob)->format('d M, Y') : '—',
+                                            'gender'        => $user->gender ? ucfirst($user->gender) : '—',
+                                            'status'        => ucfirst($user->status ?? 'active'),
+                                            'address'       => $user->address ?: '—',
+                                            'city'          => $user->city ?: '—',
+                                            'state'         => $user->state ?: '—',
+                                            'pincode'       => $user->pincode ?: '—',
+                                            'saved_addrs'   => $patAddrs,
+                                            'appt_count'    => $user->patient_appointments_count ?? 0,
+                                            'recent_appts'  => $recentAppts,
+                                            'joined_at'     => $user->created_at ? $user->created_at->format('d M Y, h:i A') : '—',
+                                            'book_url'      => route('admin.appointments.create', $user->id),
+                                        ];
+                                    @endphp
+                                    <button type="button"
+                                            class="btn btn-sm btn-view-patient"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#patientDetailModal"
+                                            data-patient='@json($patientPayload)'
+                                            title="View Patient Details"
+                                            style="display:inline-flex; align-items:center; gap:5px; background:#EFF6FF; color:#1D4ED8; border:1px solid #BFDBFE; font-size:12px; font-weight:600; padding:5px 10px; border-radius:7px;">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                                        </svg>
+                                        View
+                                    </button>
                                     @if($user->role == 'patient')
                                         <a href="{{ route('admin.appointments.create', $user->id) }}" class="btn btn-primary btn-sm" style="font-size:12px; font-weight:600; padding:5px 12px; border-radius:7px;">
                                             Book Appointment
@@ -1018,5 +1062,122 @@ document.addEventListener("DOMContentLoaded", function () {
 </style>
 
 @include('admin.partials.send-notification-modal')
+
+{{-- Patient Detail Modal --}}
+<div class="modal fade" id="patientDetailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content" style="border-radius:16px; border:none; box-shadow:0 20px 50px rgba(15,23,42,0.18);">
+            <div class="modal-header" style="border-bottom:1px solid #E2E8F0; padding:18px 24px; background:#F8FAFC; border-radius:16px 16px 0 0;">
+                <div>
+                    <h5 class="modal-title fw-bold mb-0" style="color:#0F172A; font-size:17px;">
+                        Patient Profile <span id="pv_id" class="text-primary"></span>
+                    </h5>
+                    <div style="font-size:12px; color:#64748B;">Registered on <span id="pv_joined">—</span></div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" style="padding:22px 24px; font-size:13.5px;">
+
+                <div class="mb-3 p-3 rounded-3" style="background:#F8FAFC; border:1px solid #E2E8F0;">
+                    <div class="fw-bold text-uppercase mb-2" style="font-size:11px; letter-spacing:0.06em; color:#2563EB;">Personal Information</div>
+                    <div class="row g-3">
+                        <div class="col-md-4"><div class="text-muted small">Full Name</div><div class="fw-semibold text-dark" id="pv_name">—</div></div>
+                        <div class="col-md-4"><div class="text-muted small">Phone</div><div class="fw-semibold text-dark" id="pv_phone">—</div></div>
+                        <div class="col-md-4"><div class="text-muted small">Email</div><div class="fw-semibold text-dark" id="pv_email">—</div></div>
+                        <div class="col-md-4"><div class="text-muted small">Date of Birth</div><div class="fw-semibold text-dark" id="pv_dob">—</div></div>
+                        <div class="col-md-4"><div class="text-muted small">Gender</div><div class="fw-semibold text-dark" id="pv_gender">—</div></div>
+                        <div class="col-md-4"><div class="text-muted small">Status</div><div class="fw-semibold text-dark" id="pv_status">—</div></div>
+                    </div>
+                </div>
+
+                <div class="mb-3 p-3 rounded-3" style="background:#FFFFFF; border:1px solid #E2E8F0;">
+                    <div class="fw-bold text-uppercase mb-2" style="font-size:11px; letter-spacing:0.06em; color:#2563EB;">Address &amp; Location</div>
+                    <div class="row g-2 mb-2">
+                        <div class="col-md-6"><div class="text-muted small">Address</div><div class="fw-semibold text-dark" id="pv_address">—</div></div>
+                        <div class="col-md-2"><div class="text-muted small">City</div><div class="fw-semibold text-dark" id="pv_city">—</div></div>
+                        <div class="col-md-2"><div class="text-muted small">State</div><div class="fw-semibold text-dark" id="pv_state">—</div></div>
+                        <div class="col-md-2"><div class="text-muted small">Pincode</div><div class="fw-semibold text-dark" id="pv_pincode">—</div></div>
+                    </div>
+                    <div id="pv_saved_addrs_wrap" style="display:none;">
+                        <div class="text-muted small mb-1">Saved Addresses</div>
+                        <ul id="pv_saved_addrs" class="mb-0 ps-3 small text-dark"></ul>
+                    </div>
+                </div>
+
+                <div class="p-3 rounded-3" style="background:#FFFFFF; border:1px solid #E2E8F0;">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div class="fw-bold text-uppercase" style="font-size:11px; letter-spacing:0.06em; color:#2563EB;">Recent Appointments</div>
+                        <span class="badge bg-light text-dark border rounded-pill">Total: <span id="pv_appt_count">0</span></span>
+                    </div>
+                    <div id="pv_appts_list" class="small text-muted">No appointments yet.</div>
+                </div>
+
+            </div>
+            <div class="modal-footer" style="border-top:1px solid #E2E8F0; padding:12px 24px;">
+                <a id="pv_book_btn" href="#" class="btn btn-primary rounded-3 px-3">Book Appointment</a>
+                <button type="button" class="btn btn-secondary rounded-3 px-4" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.querySelectorAll('.btn-view-patient').forEach(btn => {
+    btn.addEventListener('click', function () {
+        let p = {};
+        try { p = JSON.parse(this.dataset.patient || '{}'); } catch (e) { p = {}; }
+        const set = (id, val) => {
+            const el = document.getElementById(id);
+            if (el) el.textContent = (val !== null && val !== undefined && val !== '') ? val : '—';
+        };
+        set('pv_id', p.id ? '#' + p.id : '');
+        set('pv_joined', p.joined_at);
+        set('pv_name', p.name);
+        set('pv_phone', p.phone);
+        set('pv_email', p.email);
+        set('pv_dob', p.dob);
+        set('pv_gender', p.gender);
+        set('pv_status', p.status);
+        set('pv_address', p.address);
+        set('pv_city', p.city);
+        set('pv_state', p.state);
+        set('pv_pincode', p.pincode);
+        set('pv_appt_count', p.appt_count ?? 0);
+
+        const bookBtn = document.getElementById('pv_book_btn');
+        if (bookBtn && p.book_url) bookBtn.href = p.book_url;
+
+        const addrWrap = document.getElementById('pv_saved_addrs_wrap');
+        const addrUl = document.getElementById('pv_saved_addrs');
+        if (addrWrap && addrUl) {
+            addrUl.innerHTML = '';
+            if (Array.isArray(p.saved_addrs) && p.saved_addrs.length > 0) {
+                p.saved_addrs.forEach(a => {
+                    const li = document.createElement('li');
+                    li.textContent = a;
+                    addrUl.appendChild(li);
+                });
+                addrWrap.style.display = 'block';
+            } else {
+                addrWrap.style.display = 'none';
+            }
+        }
+
+        const apptsDiv = document.getElementById('pv_appts_list');
+        if (apptsDiv) {
+            if (Array.isArray(p.recent_appts) && p.recent_appts.length > 0) {
+                let html = '<div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>ID</th><th>Doctor</th><th>Date &amp; Time</th><th>Status</th></tr></thead><tbody>';
+                p.recent_appts.forEach(a => {
+                    html += `<tr><td>#${a.id}</td><td>${a.doctor}</td><td>${a.date} (${a.time})</td><td><span class="badge bg-light text-dark border">${a.status}</span></td></tr>`;
+                });
+                html += '</tbody></table></div>';
+                apptsDiv.innerHTML = html;
+            } else {
+                apptsDiv.innerHTML = '<div class="text-muted">No appointments yet.</div>';
+            }
+        }
+    });
+});
+</script>
 
 @endsection

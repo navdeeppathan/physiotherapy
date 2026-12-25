@@ -14,7 +14,11 @@ class AuthController extends Controller
     public function index(Request $request)
     {
         // $query = User::where('role', '!=', 'admin');
-        $query = User::where('role', 'patient');
+        $query = User::where('role', 'patient')
+            ->with(['addresses', 'patientAppointments' => function ($q) {
+                $q->with('doctor')->latest()->limit(5);
+            }])
+            ->withCount('patientAppointments');
 
         // 🔍 Search filter (name + email)
         if ($request->search) {

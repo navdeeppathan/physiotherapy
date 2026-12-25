@@ -176,6 +176,10 @@ class AuthController extends Controller
         $doctor = User::with([
             'profile.specializationdata',
             'documents',
+            'fee',
+            'receivedReviews' => function ($q) {
+                $q->with('patient')->latest();
+            },
         ])
         ->where('role', 'doctor')
         ->findOrFail($id);

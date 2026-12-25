@@ -642,7 +642,13 @@
             </div>
 
             <!-- Rating -->
-            @if($doctor->profile && $doctor->profile->rating)
+            @php
+                $reviewsList = $doctor->receivedReviews ?? collect();
+                $reviewsCount = $reviewsList->count() > 0 ? $reviewsList->count() : (int) ($doctor->profile->total_reviews ?? 0);
+                $avgRating = $reviewsList->count() > 0
+                    ? round((float) $reviewsList->avg('rating'), 1)
+                    : (float) ($doctor->profile->rating ?? 0);
+            @endphp
             <div class="card">
                 <div class="card-head">
                     <div class="card-head-title">
@@ -655,18 +661,17 @@
                 <div class="card-body">
                     <div class="rating-row" style="margin-bottom:6px;">
                         @for($i = 1; $i <= 5; $i++)
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="{{ $i <= round($doctor->profile->rating) ? '#f59e0b' : 'none' }}" stroke="{{ $i <= round($doctor->profile->rating) ? '#f59e0b' : '#e2e8f0' }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="{{ $i <= round($avgRating) ? '#f59e0b' : 'none' }}" stroke="{{ $i <= round($avgRating) ? '#f59e0b' : '#e2e8f0' }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
                             </svg>
                         @endfor
-                        <span style="font-size:14px;font-weight:700;color:#0f172a;margin-left:4px;">{{ number_format($doctor->profile->rating, 1) }}</span>
+                        <span style="font-size:14px;font-weight:700;color:#0f172a;margin-left:4px;">{{ number_format($avgRating, 1) }}</span>
                     </div>
                     <div style="font-size:12px;color:#94a3b8;">
-                        Based on {{ $doctor->profile->total_reviews ?? 0 }} reviews
+                        Based on {{ $reviewsCount }} {{ Str::plural('review', $reviewsCount) }}
                     </div>
                 </div>
             </div>
-            @endif
 
         </div>
 
@@ -879,6 +884,56 @@
                         </div>
                     @endforelse
 
+                </div>
+            </div>
+
+            <!-- Patient Reviews -->
+            <div class="card">
+                <div class="card-head">
+                    <div class="card-head-title">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                        </svg>
+                        Patient Reviews
+                    </div>
+                    <span style="font-size:12px;color:#94a3b8;">{{ $reviewsList->count() }} review(s)</span>
+                </div>
+                <div class="card-body" style="padding: 8px 20px 16px;">
+                    @forelse($reviewsList as $rev)
+                        <div style="padding: 14px 0; border-bottom: 1px solid #f1f5f9;">
+                            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+                                <div style="display:flex; align-items:center; gap:8px;">
+                                    <span style="font-weight:600; font-size:13.5px; color:#0f172a;">
+                                        {{ $rev->patient->name ?? 'Patient #' . $rev->patient_id }}
+                                    </span>
+                                    <span style="display:inline-flex; align-items:center; gap:2px;">
+                                        @for($i = 1; $i <= 5; $i++)
+                                            <svg width="13" height="13" viewBox="0 0 24 24" fill="{{ $i <= (int) $rev->rating ? '#f59e0b' : 'none' }}" stroke="{{ $i <= (int) $rev->rating ? '#f59e0b' : '#cbd5e1' }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                                            </svg>
+                                        @endfor
+                                    </span>
+                                </div>
+                                <div style="display:flex; align-items:center; gap:8px;">
+                                    <span style="font-size:11.5px; color:#94a3b8;">
+                                        {{ $rev->created_at ? $rev->created_at->format('d M Y') : '' }}
+                                    </span>
+                                    @if($rev->is_approved)
+                                        <span class="role-badge doctor" style="font-size:11px; padding:2px 8px;">Approved</span>
+                                    @else
+                                        <span class="role-badge" style="background:#FFFBEB; color:#B45309; font-size:11px; padding:2px 8px;">Pending</span>
+                                    @endif
+                                </div>
+                            </div>
+                            <div style="font-size:13px; color:#475569; line-height:1.5;">
+                                {{ $rev->review ?: 'No written comment.' }}
+                            </div>
+                        </div>
+                    @empty
+                        <div class="no-data">
+                            No patient reviews yet
+                        </div>
+                    @endforelse
                 </div>
             </div>
 

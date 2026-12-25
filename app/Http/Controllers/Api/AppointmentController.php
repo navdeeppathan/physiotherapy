@@ -66,7 +66,12 @@ class AppointmentController extends BaseApiController
 
         $appointments = $query->latest()->paginate(10)->withQueryString();
 
-        return view('admin.appointments.index', compact('appointments'));
+        $txnIds = $appointments->pluck('transaction_id')->filter()->unique()->values();
+        $paymentsByTxn = $txnIds->isNotEmpty()
+            ? Payment::whereIn('transaction_id', $txnIds)->get()->keyBy('transaction_id')
+            : collect();
+
+        return view('admin.appointments.index', compact('appointments', 'paymentsByTxn'));
     }
     
 

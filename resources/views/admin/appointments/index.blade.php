@@ -588,6 +588,16 @@
                   $enteredAddr = '—';
               }
               $visitMode = $availDate?->visit_type ?? $availDate?->mode ?? null;
+              $matchedPayment = $appointment->payment ?? ($appointment->transaction_id ? ($paymentsByTxn[$appointment->transaction_id] ?? null) : null);
+              $sub = $appointment->subscription;
+              $hasRazorpayId = str_starts_with((string) ($appointment->transaction_id ?? ''), 'pay_');
+              $isPaid = ($appointment->payment_status === 'paid')
+                  || ($matchedPayment && in_array(strtolower((string) $matchedPayment->status), ['success', 'paid'], true))
+                  || ($sub && strtolower((string) $sub->payment_status) === 'paid')
+                  || $hasRazorpayId;
+              $resolvedPaymentStatus = $isPaid ? 'paid' : ($appointment->payment_status ?? 'pending');
+              $resolvedAmount = $matchedPayment?->amount ?? $sub?->package_price ?? null;
+              $resolvedMethod = $matchedPayment?->payment_method ?? $sub?->payment_method ?? ($hasRazorpayId ? 'Razorpay' : null);
               $detailPayload = [
                   'id'                  => $appointment->id,
                   'doctor_name'         => $docUser->name ?? 'N/A',
@@ -607,11 +617,11 @@
                   'duration'            => $appointment->duration ? $appointment->duration . ' mins' : '—',
                   'visit_mode'          => $visitMode ? ucfirst(str_replace('_', ' ', $visitMode)) : '—',
                   'status'              => ucfirst($appointment->status ?? 'pending'),
-                  'payment_status'      => ucfirst($appointment->payment_status ?? 'pending'),
+                  'payment_status'      => ucfirst($resolvedPaymentStatus),
                   'doc_payment_status'  => ucfirst($appointment->doctor_payment_status ?? 'pending'),
-                  'amount'              => $appointment->payment?->amount ? '₹' . number_format((float) $appointment->payment->amount, 2) : '—',
-                  'payment_method'      => $appointment->payment?->payment_method ? ucfirst($appointment->payment->payment_method) : '—',
-                  'transaction_id'      => $appointment->transaction_id ?: ($appointment->payment?->transaction_id ?? '—'),
+                  'amount'              => $resolvedAmount ? '₹' . number_format((float) $resolvedAmount, 2) : '—',
+                  'payment_method'      => $resolvedMethod ? ucfirst($resolvedMethod) : '—',
+                  'transaction_id'      => $appointment->transaction_id ?: ($matchedPayment?->transaction_id ?? '—'),
                   'plan_name'           => $appointment->plan?->name ?? ($appointment->unique_plan_id ?: 'Single Session / Standard'),
                   'created_at'          => $appointment->created_at ? $appointment->created_at->format('d M Y, h:i A') : '—',
                   'cancel_reason'       => $appointment->cancellation?->reason?->reason ?? $appointment->cancellation?->notes ?? null,
@@ -653,8 +663,8 @@
             </td>
 
             <td>
-              <span class="badge-pill {{ $appointment->payment_status=='paid' ? 'bp-paid' : 'bp-unpaid' }}">
-                {{ ucfirst($appointment->payment_status) }}
+              <span class="badge-pill {{ $resolvedPaymentStatus === 'paid' ? 'bp-paid' : 'bp-unpaid' }}">
+                {{ ucfirst($resolvedPaymentStatus) }}
               </span>
             </td>
 

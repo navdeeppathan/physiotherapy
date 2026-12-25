@@ -568,10 +568,55 @@
             <th>Date &amp; Time</th>
             <th>Status</th>
             <th>Payment</th>
+            <th style="text-align:center;">Action</th>
           </tr>
         </thead>
         <tbody>
           @forelse($appointments as $key => $appointment)
+          @php
+              $patUser = $appointment->patient;
+              $docUser = $appointment->doctor;
+              $docProfile = $docUser?->profile;
+              $availDate = $appointment->timeSlot?->availabilityDate;
+              $patPhone = $patUser?->phone ?? '—';
+              $patEmail = $patUser?->email ?? '—';
+              $enteredAddr = trim((string) ($appointment->patient_address ?? ''));
+              if ($enteredAddr === '' && $patUser) {
+                  $parts = array_filter([$patUser->address, $patUser->city, $patUser->state, $patUser->pincode]);
+                  $enteredAddr = !empty($parts) ? implode(', ', $parts) : '—';
+              } elseif ($enteredAddr === '') {
+                  $enteredAddr = '—';
+              }
+              $visitMode = $availDate?->visit_type ?? $availDate?->mode ?? null;
+              $detailPayload = [
+                  'id'                  => $appointment->id,
+                  'doctor_name'         => $docUser->name ?? 'N/A',
+                  'doctor_phone'        => $docUser->phone ?? '—',
+                  'doctor_spec'         => !empty($docProfile?->specialization_names) ? implode(', ', $docProfile->specialization_names) : ($docProfile?->specializationdata?->name ?? 'Physiotherapist'),
+                  'patient_name'        => $appointment->patient_name ?: ($patUser->name ?? '—'),
+                  'patient_account'     => $patUser->name ?? '—',
+                  'patient_phone'       => $patPhone,
+                  'patient_email'       => $patEmail,
+                  'patient_age'         => $appointment->patient_age ?? '—',
+                  'patient_gender'      => $appointment->patient_gender ? ucfirst($appointment->patient_gender) : '—',
+                  'booking_for'         => $appointment->booking_for ? ucfirst(str_replace('_', ' ', $appointment->booking_for)) : 'Self',
+                  'patient_address'     => $enteredAddr,
+                  'problem_description' => trim((string) ($appointment->problem_description ?? '')) ?: 'No description provided.',
+                  'appointment_date'    => $appointment->appointment_date ? date('d M Y', strtotime($appointment->appointment_date)) : '—',
+                  'time_range'          => trim(($appointment->start_time ?? '') . ' – ' . ($appointment->end_time ?? ''), ' –'),
+                  'duration'            => $appointment->duration ? $appointment->duration . ' mins' : '—',
+                  'visit_mode'          => $visitMode ? ucfirst(str_replace('_', ' ', $visitMode)) : '—',
+                  'status'              => ucfirst($appointment->status ?? 'pending'),
+                  'payment_status'      => ucfirst($appointment->payment_status ?? 'pending'),
+                  'doc_payment_status'  => ucfirst($appointment->doctor_payment_status ?? 'pending'),
+                  'amount'              => $appointment->payment?->amount ? '₹' . number_format((float) $appointment->payment->amount, 2) : '—',
+                  'payment_method'      => $appointment->payment?->payment_method ? ucfirst($appointment->payment->payment_method) : '—',
+                  'transaction_id'      => $appointment->transaction_id ?: ($appointment->payment?->transaction_id ?? '—'),
+                  'plan_name'           => $appointment->plan?->name ?? ($appointment->unique_plan_id ?: 'Single Session / Standard'),
+                  'created_at'          => $appointment->created_at ? $appointment->created_at->format('d M Y, h:i A') : '—',
+                  'cancel_reason'       => $appointment->cancellation?->reason?->reason ?? $appointment->cancellation?->notes ?? null,
+              ];
+          @endphp
           <tr>
             <td>{{ $appointments->firstItem() + $key }}</td>
 
@@ -581,6 +626,9 @@
 
             <td>
               <div class="cell-name">{{ $appointment->patient_name }}</div>
+              @if($patPhone !== '—')
+                <div class="cell-time">{{ $patPhone }}</div>
+              @endif
             </td>
 
             <td>
@@ -610,10 +658,25 @@
               </span>
             </td>
 
+            <td style="text-align:center;">
+              <button type="button"
+                      class="btn-view-appt"
+                      title="View Full Appointment Details"
+                      data-bs-toggle="modal"
+                      data-bs-target="#appointmentDetailModal"
+                      data-appt='@json($detailPayload)'
+                      style="display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:9px;border:1px solid #D6E4F5;background:#E8F1FB;color:#1A5BA8;cursor:pointer;transition:all 0.15s;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+              </button>
+            </td>
+
           </tr>
           @empty
           <tr class="empty-row">
-            <td colspan="6">
+            <td colspan="7">
               <div class="empty-icon">
                 <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
               </div>
@@ -633,5 +696,157 @@
 
   </div>
 </div>
+
+{{-- Appointment Full Details Modal --}}
+<div class="modal fade" id="appointmentDetailModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content" style="border-radius:16px; border:none; box-shadow:0 20px 50px rgba(15,23,42,0.18);">
+      <div class="modal-header" style="border-bottom:1px solid #E2E8F0; padding:18px 24px; background:#F8FAFC; border-radius:16px 16px 0 0;">
+        <div>
+          <h5 class="modal-title fw-bold mb-0" style="color:#0F172A; font-size:17px;">
+            Appointment Details <span id="m_appt_id" class="text-primary"></span>
+          </h5>
+          <div style="font-size:12px; color:#64748B;">Booked on <span id="m_created_at">—</span></div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body" style="padding:22px 24px; font-size:13.5px;">
+
+        {{-- Patient Entered Information --}}
+        <div class="mb-4 p-3 rounded-3" style="background:#F8FAFC; border:1px solid #E2E8F0;">
+          <div class="fw-bold text-uppercase mb-2" style="font-size:11px; letter-spacing:0.06em; color:#2D7DD2;">Patient Entered Details</div>
+          <div class="row g-3">
+            <div class="col-md-4">
+              <div class="text-muted small">Patient Name</div>
+              <div class="fw-semibold text-dark" id="m_patient_name">—</div>
+            </div>
+            <div class="col-md-4">
+              <div class="text-muted small">Phone Number</div>
+              <div class="fw-semibold text-dark" id="m_patient_phone">—</div>
+            </div>
+            <div class="col-md-4">
+              <div class="text-muted small">Email</div>
+              <div class="fw-semibold text-dark" id="m_patient_email">—</div>
+            </div>
+            <div class="col-md-3">
+              <div class="text-muted small">Age</div>
+              <div class="fw-semibold text-dark" id="m_patient_age">—</div>
+            </div>
+            <div class="col-md-3">
+              <div class="text-muted small">Gender</div>
+              <div class="fw-semibold text-dark" id="m_patient_gender">—</div>
+            </div>
+            <div class="col-md-3">
+              <div class="text-muted small">Booking For</div>
+              <div class="fw-semibold text-dark" id="m_booking_for">—</div>
+            </div>
+            <div class="col-md-3">
+              <div class="text-muted small">Account User</div>
+              <div class="fw-semibold text-dark" id="m_patient_account">—</div>
+            </div>
+            <div class="col-12">
+              <div class="text-muted small">Entered Address</div>
+              <div class="fw-semibold text-dark" id="m_patient_address">—</div>
+            </div>
+            <div class="col-12">
+              <div class="text-muted small">Problem / Symptom Description</div>
+              <div class="p-2 rounded-2 bg-white border text-dark" id="m_problem_description" style="white-space:pre-line;">—</div>
+            </div>
+          </div>
+        </div>
+
+        {{-- Doctor & Schedule --}}
+        <div class="row g-3 mb-4">
+          <div class="col-md-6">
+            <div class="p-3 rounded-3 h-100" style="background:#FFFFFF; border:1px solid #E2E8F0;">
+              <div class="fw-bold text-uppercase mb-2" style="font-size:11px; letter-spacing:0.06em; color:#2D7DD2;">Selected Doctor</div>
+              <div class="mb-2"><span class="text-muted small d-block">Doctor Name</span><strong id="m_doctor_name">—</strong></div>
+              <div class="mb-2"><span class="text-muted small d-block">Specialization</span><span id="m_doctor_spec">—</span></div>
+              <div><span class="text-muted small d-block">Doctor Phone</span><span id="m_doctor_phone">—</span></div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="p-3 rounded-3 h-100" style="background:#FFFFFF; border:1px solid #E2E8F0;">
+              <div class="fw-bold text-uppercase mb-2" style="font-size:11px; letter-spacing:0.06em; color:#2D7DD2;">Schedule &amp; Status</div>
+              <div class="row g-2">
+                <div class="col-6"><span class="text-muted small d-block">Date</span><strong id="m_date">—</strong></div>
+                <div class="col-6"><span class="text-muted small d-block">Time Slot</span><strong id="m_time">—</strong></div>
+                <div class="col-6"><span class="text-muted small d-block">Duration</span><span id="m_duration">—</span></div>
+                <div class="col-6"><span class="text-muted small d-block">Visit Mode</span><span id="m_visit_mode">—</span></div>
+                <div class="col-6"><span class="text-muted small d-block">Status</span><span class="fw-bold" id="m_status">—</span></div>
+                <div class="col-6"><span class="text-muted small d-block">Plan / Package</span><span id="m_plan_name">—</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {{-- Payment Info --}}
+        <div class="p-3 rounded-3" style="background:#FFFFFF; border:1px solid #E2E8F0;">
+          <div class="fw-bold text-uppercase mb-2" style="font-size:11px; letter-spacing:0.06em; color:#2D7DD2;">Payment Details</div>
+          <div class="row g-2">
+            <div class="col-md-3"><span class="text-muted small d-block">Payment Status</span><strong id="m_payment_status">—</strong></div>
+            <div class="col-md-3"><span class="text-muted small d-block">Amount</span><strong id="m_amount">—</strong></div>
+            <div class="col-md-3"><span class="text-muted small d-block">Method</span><span id="m_payment_method">—</span></div>
+            <div class="col-md-3"><span class="text-muted small d-block">Transaction ID</span><span id="m_transaction_id" style="word-break:break-all;">—</span></div>
+          </div>
+        </div>
+
+        <div id="m_cancel_wrap" class="mt-3 p-3 rounded-3" style="display:none; background:#FFF1F2; border:1px solid #FECDD3;">
+          <div class="fw-bold text-danger small mb-1">Cancellation Reason</div>
+          <div id="m_cancel_reason" class="text-dark"></div>
+        </div>
+
+      </div>
+      <div class="modal-footer" style="border-top:1px solid #E2E8F0; padding:12px 24px;">
+        <button type="button" class="btn btn-secondary rounded-3 px-4" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.querySelectorAll('.btn-view-appt').forEach(btn => {
+  btn.addEventListener('click', function () {
+    let d = {};
+    try { d = JSON.parse(this.dataset.appt || '{}'); } catch (e) { d = {}; }
+    const set = (id, val) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = (val !== null && val !== undefined && val !== '') ? val : '—';
+    };
+    set('m_appt_id', d.id ? '#' + d.id : '');
+    set('m_created_at', d.created_at);
+    set('m_patient_name', d.patient_name);
+    set('m_patient_phone', d.patient_phone);
+    set('m_patient_email', d.patient_email);
+    set('m_patient_age', d.patient_age);
+    set('m_patient_gender', d.patient_gender);
+    set('m_booking_for', d.booking_for);
+    set('m_patient_account', d.patient_account);
+    set('m_patient_address', d.patient_address);
+    set('m_problem_description', d.problem_description);
+    set('m_doctor_name', d.doctor_name);
+    set('m_doctor_spec', d.doctor_spec);
+    set('m_doctor_phone', d.doctor_phone);
+    set('m_date', d.appointment_date);
+    set('m_time', d.time_range);
+    set('m_duration', d.duration);
+    set('m_visit_mode', d.visit_mode);
+    set('m_status', d.status);
+    set('m_plan_name', d.plan_name);
+    set('m_payment_status', d.payment_status);
+    set('m_amount', d.amount);
+    set('m_payment_method', d.payment_method);
+    set('m_transaction_id', d.transaction_id);
+
+    const cancelWrap = document.getElementById('m_cancel_wrap');
+    if (d.cancel_reason) {
+      cancelWrap.style.display = 'block';
+      set('m_cancel_reason', d.cancel_reason);
+    } else {
+      cancelWrap.style.display = 'none';
+    }
+  });
+});
+</script>
 
 @endsection

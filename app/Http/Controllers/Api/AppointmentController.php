@@ -31,11 +31,27 @@ class AppointmentController extends BaseApiController
 
    public function adminIndex(Request $request)
     {
-        $query = Appointment::with(['doctor', 'patient']);
+        $query = Appointment::with([
+            'doctor.profile.specializationdata',
+            'patient',
+            'timeSlot.availabilityDate',
+            'plan',
+            'subscription',
+            'payment',
+            'cancellation.reason',
+        ]);
 
-        // 🔍 Search (patient name)
+        // 🔍 Search (patient name or phone)
         if ($request->search) {
-            $query->where('patient_name', 'like', '%' . $request->search . '%');
+            $s = trim($request->search);
+            $query->where(function ($q) use ($s) {
+                $q->where('patient_name', 'like', '%' . $s . '%')
+                  ->orWhere('patient_address', 'like', '%' . $s . '%')
+                  ->orWhereHas('patient', function ($pq) use ($s) {
+                      $pq->where('name', 'like', '%' . $s . '%')
+                         ->orWhere('phone', 'like', '%' . $s . '%');
+                  });
+            });
         }
 
         // 📌 Appointment Status Filter
